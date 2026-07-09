@@ -36,6 +36,7 @@ services:
       retries: 30
 
   ims-db:
+    # pinned to match upstream ranger-ims-go's tested version
     image: "mariadb:10.5.27"
     container_name: "highrock-ims-db"
     restart: unless-stopped
@@ -68,7 +69,8 @@ services:
       - highrock-caddy-data:/data
       - highrock-caddy-config:/config
     depends_on:
-      - ims-go
+      ims-go:
+        condition: service_healthy
 
   # Nightly mysqldump of the IMS database, gzipped and rotated, written to a
   # host bind mount (NOT a named volume, so `docker compose down -v` can't
@@ -76,7 +78,7 @@ services:
   # migrations, accidental drops, and app-level corruption, but not loss of
   # this host. See docs/BACKUP.md.
   db-backup:
-    image: "fradelg/mysql-cron-backup:latest"
+    image: "fradelg/mysql-cron-backup:1.15.0"
     container_name: "highrock-ims-db-backup"
     restart: unless-stopped
     environment:
