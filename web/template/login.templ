@@ -18,7 +18,7 @@ package template
 
 import "strings"
 
-templ Login(deployment, versionName, versionRef string) {
+templ Login(deployment, versionName, versionRef, directoryType string) {
 <!DOCTYPE html>
 <html lang="en">
 @Head("Log In | IMS", "login.js", false, versionRef)
@@ -38,10 +38,14 @@ templ Login(deployment, versionName, versionRef string) {
         class="logged-in-user"/></button>
 
 <p>
-  Please log in with your Ranger Secret Clubhouse credentials.
+  if strings.ToLower(directoryType) == "clubhousedb" {
+    Please log in with your Ranger Secret Clubhouse credentials.
+  } else {
+    Log in with your High Rock IMS credentials.
+  }
 </p>
 
-@credentialsNotice(deployment)
+@credentialsNotice(deployment, directoryType)
 
 <div class="form-floating mb-3">
   <input id="username_input" type="text" name="username" inputmode="latin-name"
@@ -62,7 +66,7 @@ templ Login(deployment, versionName, versionRef string) {
 
 <div class="d-flex justify-content-between mb-3">
   <button type="submit" class="btn btn-primary">Submit</button>
-  @passwordResetLink(deployment)
+  @passwordResetLink(deployment, directoryType)
 </div>
 
 </form>
@@ -73,33 +77,47 @@ templ Login(deployment, versionName, versionRef string) {
 
 }
 
-templ passwordResetLink(deployment string) {
-    switch strings.ToLower(deployment) {
-        case "training":
-            <a class="align-self-center" href="https://ranger-clubhouse-training.burningman.org/" target="_blank">Forgot your password?</a>
-        case "staging":
-            <a class="align-self-center" href="https://ranger-clubhouse-staging.burningman.org/reset-password" target="_blank">Forgot your password?</a>
-        default:
-            <a class="align-self-center" href="https://ranger-clubhouse.burningman.org/reset-password" target="_blank">Forgot your password?</a>
+// passwordResetLink renders a self-service Clubhouse password-reset link when
+// the configured directory is Clubhouse. Native-directory ("ims") users have
+// no self-service reset; an admin resets their password via the admin UI, so
+// nothing is rendered in that case.
+templ passwordResetLink(deployment, directoryType string) {
+    if strings.ToLower(directoryType) == "clubhousedb" {
+        switch strings.ToLower(deployment) {
+            case "training":
+                <a class="align-self-center" href="https://ranger-clubhouse-training.burningman.org/" target="_blank">Forgot your password?</a>
+            case "staging":
+                <a class="align-self-center" href="https://ranger-clubhouse-staging.burningman.org/reset-password" target="_blank">Forgot your password?</a>
+            default:
+                <a class="align-self-center" href="https://ranger-clubhouse.burningman.org/reset-password" target="_blank">Forgot your password?</a>
+        }
     }
 }
 
-templ credentialsNotice(deployment string) {
-    switch strings.ToLower(deployment) {
-        case "training":
-            <p>
-                <strong>This is IMS Training</strong>. Use your credentials from the
-                <a href="https://ranger-clubhouse.burningman.org">Clubhouse Production server</a>.
-                <br>This is your actual email address and actual password.
-            </p>
-        case "staging":
-            <p>
-                <strong>This is IMS Staging</strong>. Use your credentials from the
-                <a href="https://ranger-clubhouse-staging.burningman.org">Clubhouse Staging server</a>.
-                <br>This will usually be your actual email address and actual password.
-            </p>
-        default:
-            <p></p>
+// credentialsNotice renders Clubhouse-environment-specific guidance (training
+// vs. staging vs. production) when the configured directory is Clubhouse.
+// Non-Clubhouse (native "ims") deployments have no separate per-environment
+// credentials notice, so nothing is rendered in that case.
+templ credentialsNotice(deployment, directoryType string) {
+    if strings.ToLower(directoryType) != "clubhousedb" {
+        <p></p>
+    } else {
+        switch strings.ToLower(deployment) {
+            case "training":
+                <p>
+                    <strong>This is IMS Training</strong>. Use your credentials from the
+                    <a href="https://ranger-clubhouse.burningman.org">Clubhouse Production server</a>.
+                    <br>This is your actual email address and actual password.
+                </p>
+            case "staging":
+                <p>
+                    <strong>This is IMS Staging</strong>. Use your credentials from the
+                    <a href="https://ranger-clubhouse-staging.burningman.org">Clubhouse Staging server</a>.
+                    <br>This will usually be your actual email address and actual password.
+                </p>
+            default:
+                <p></p>
 
+        }
     }
 }

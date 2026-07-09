@@ -163,7 +163,7 @@ func AddToMux(mux *http.ServeMux, cfg *conf.IMSConfig) *http.ServeMux {
 	)
 
 	mux.Handle("GET /ims/auth/login",
-		AdaptTempl(template.Login(deployment, versionName, versionRef), cfg.Core.CacheControlLong),
+		AdaptTempl(template.Login(deployment, versionName, versionRef, string(cfg.Directory.Directory)), cfg.Core.CacheControlLong),
 	)
 	mux.Handle("GET /ims/auth/logout",
 		Adapt(

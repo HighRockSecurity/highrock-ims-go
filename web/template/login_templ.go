@@ -40,7 +40,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "strings"
 
-func Login(deployment, versionName, versionRef string) templ.Component {
+func Login(deployment, versionName, versionRef, directoryType string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -89,23 +89,38 @@ func Login(deployment, versionName, versionRef string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<form method=\"POST\" id=\"login_form\" class=\"form-horizontal\"><button type=\"button\" class=\"btn btn-block btn-danger if-authentication-failed hidden\">Authentication Failed</button> <button type=\"button\" class=\"btn btn-block btn-danger if-logged-in hidden\">You are already logged in as <span class=\"logged-in-user\"></span></button><p>Please log in with your Ranger Secret Clubhouse credentials.</p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<form method=\"POST\" id=\"login_form\" class=\"form-horizontal\"><button type=\"button\" class=\"btn btn-block btn-danger if-authentication-failed hidden\">Authentication Failed</button> <button type=\"button\" class=\"btn btn-block btn-danger if-logged-in hidden\">You are already logged in as <span class=\"logged-in-user\"></span></button><p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = credentialsNotice(deployment).Render(ctx, templ_7745c5c3_Buffer)
+		if strings.ToLower(directoryType) == "clubhousedb" {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "Please log in with your Ranger Secret Clubhouse credentials.")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "Log in with your High Rock IMS credentials.")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<div class=\"form-floating mb-3\"><input id=\"username_input\" type=\"text\" name=\"username\" inputmode=\"latin-name\" class=\"form-control text-size-normal\" autocomplete=\"username\" placeholder=\"name@example.com\"> <label for=\"username_input\">Email address</label></div><div class=\"input-group mb-3\"><div class=\"form-floating\"><input id=\"password_input\" type=\"password\" name=\"password\" inputmode=\"latin-prose\" class=\"form-control text-size-normal\" autocomplete=\"current-password\" placeholder=\"Password\"> <label for=\"password_input\">Password</label></div><button class=\"btn btn-outline-secondary\" type=\"button\" id=\"password_show_hide\" onclick=\"toggleShowPassword()\">Show</button></div><div class=\"d-flex justify-content-between mb-3\"><button type=\"submit\" class=\"btn btn-primary\">Submit</button>")
+		templ_7745c5c3_Err = credentialsNotice(deployment, directoryType).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = passwordResetLink(deployment).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<div class=\"form-floating mb-3\"><input id=\"username_input\" type=\"text\" name=\"username\" inputmode=\"latin-name\" class=\"form-control text-size-normal\" autocomplete=\"username\" placeholder=\"name@example.com\"> <label for=\"username_input\">Email address</label></div><div class=\"input-group mb-3\"><div class=\"form-floating\"><input id=\"password_input\" type=\"password\" name=\"password\" inputmode=\"latin-prose\" class=\"form-control text-size-normal\" autocomplete=\"current-password\" placeholder=\"Password\"> <label for=\"password_input\">Password</label></div><button class=\"btn btn-outline-secondary\" type=\"button\" id=\"password_show_hide\" onclick=\"toggleShowPassword()\">Show</button></div><div class=\"d-flex justify-content-between mb-3\"><button type=\"submit\" class=\"btn btn-primary\">Submit</button>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div></form>")
+		templ_7745c5c3_Err = passwordResetLink(deployment, directoryType).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</div></form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -113,7 +128,7 @@ func Login(deployment, versionName, versionRef string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</div></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -121,7 +136,11 @@ func Login(deployment, versionName, versionRef string) templ.Component {
 	})
 }
 
-func passwordResetLink(deployment string) templ.Component {
+// passwordResetLink renders a self-service Clubhouse password-reset link when
+// the configured directory is Clubhouse. Native-directory ("ims") users have
+// no self-service reset; an admin resets their password via the admin UI, so
+// nothing is rendered in that case.
+func passwordResetLink(deployment, directoryType string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -142,28 +161,34 @@ func passwordResetLink(deployment string) templ.Component {
 			templ_7745c5c3_Var2 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		switch strings.ToLower(deployment) {
-		case "training":
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<a class=\"align-self-center\" href=\"https://ranger-clubhouse-training.burningman.org/\" target=\"_blank\">Forgot your password?</a>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		case "staging":
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<a class=\"align-self-center\" href=\"https://ranger-clubhouse-staging.burningman.org/reset-password\" target=\"_blank\">Forgot your password?</a>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		default:
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<a class=\"align-self-center\" href=\"https://ranger-clubhouse.burningman.org/reset-password\" target=\"_blank\">Forgot your password?</a>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
+		if strings.ToLower(directoryType) == "clubhousedb" {
+			switch strings.ToLower(deployment) {
+			case "training":
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<a class=\"align-self-center\" href=\"https://ranger-clubhouse-training.burningman.org/\" target=\"_blank\">Forgot your password?</a>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			case "staging":
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<a class=\"align-self-center\" href=\"https://ranger-clubhouse-staging.burningman.org/reset-password\" target=\"_blank\">Forgot your password?</a>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			default:
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<a class=\"align-self-center\" href=\"https://ranger-clubhouse.burningman.org/reset-password\" target=\"_blank\">Forgot your password?</a>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
 			}
 		}
 		return nil
 	})
 }
 
-func credentialsNotice(deployment string) templ.Component {
+// credentialsNotice renders Clubhouse-environment-specific guidance (training
+// vs. staging vs. production) when the configured directory is Clubhouse.
+// Non-Clubhouse (native "ims") deployments have no separate per-environment
+// credentials notice, so nothing is rendered in that case.
+func credentialsNotice(deployment, directoryType string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -184,21 +209,28 @@ func credentialsNotice(deployment string) templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		switch strings.ToLower(deployment) {
-		case "training":
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<p><strong>This is IMS Training</strong>. Use your credentials from the <a href=\"https://ranger-clubhouse.burningman.org\">Clubhouse Production server</a>.<br>This is your actual email address and actual password.</p>")
+		if strings.ToLower(directoryType) != "clubhousedb" {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<p></p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-		case "staging":
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<p><strong>This is IMS Staging</strong>. Use your credentials from the <a href=\"https://ranger-clubhouse-staging.burningman.org\">Clubhouse Staging server</a>.<br>This will usually be your actual email address and actual password.</p>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		default:
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<p></p>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
+		} else {
+			switch strings.ToLower(deployment) {
+			case "training":
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p><strong>This is IMS Training</strong>. Use your credentials from the <a href=\"https://ranger-clubhouse.burningman.org\">Clubhouse Production server</a>.<br>This is your actual email address and actual password.</p>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			case "staging":
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<p><strong>This is IMS Staging</strong>. Use your credentials from the <a href=\"https://ranger-clubhouse-staging.burningman.org\">Clubhouse Staging server</a>.<br>This will usually be your actual email address and actual password.</p>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			default:
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p></p>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
 			}
 		}
 		return nil

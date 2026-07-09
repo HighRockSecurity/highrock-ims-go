@@ -44,9 +44,12 @@ func main() {
 	const versionName = "test-version"
 	// The Head component slices the first 8 characters off this for cache busting.
 	const versionRef = "0123456789abcdef"
+	// This deployment's configured IMS_DIRECTORY; native "ims" is the
+	// representative value since that's what this deployment actually runs.
+	const directoryType = "ims"
 
 	fixtures := map[string]templ.Component{
-		"login.html":             template.Login(deployment, versionName, versionRef),
+		"login.html":             template.Login(deployment, versionName, versionRef, directoryType),
 		"root.html":              template.Root(deployment, versionName, versionRef),
 		"admin_directory.html":   template.AdminDirectory(deployment, versionName, versionRef),
 		"admin_types.html":       template.AdminTypes(deployment, versionName, versionRef),
