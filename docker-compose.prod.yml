@@ -24,10 +24,6 @@ services:
       IMS_DB_PASSWORD: "${IMS_DB_PASSWORD}"
       IMS_JWT_SECRET: "${IMS_JWT_SECRET}"
       IMS_LOG_LEVEL: "INFO"
-      IMS_ATTACHMENTS_STORE: "local"
-      IMS_ATTACHMENTS_LOCAL_DIR: "/var/lib/ims/attachments"
-    volumes:
-      - highrock-ims-attachments:/var/lib/ims/attachments
     expose:
       - "80"
     depends_on:
@@ -100,6 +96,5 @@ services:
 volumes:
   highrock-ims-db-data:
     external: true
-  highrock-ims-attachments:
   highrock-caddy-data:
   highrock-caddy-config:

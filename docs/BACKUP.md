@@ -11,8 +11,7 @@ taken immediately on first container start (`INIT_BACKUP`).
 
 Separately, `highrock-ims-db-data` (the live database) is declared
 `external: true`, so `docker compose down -v` cannot delete it either — that
-flag now only removes volumes Compose actually owns (attachments, Caddy's
-cert cache).
+flag now only removes volumes Compose actually owns (Caddy's cert cache).
 
 ## KNOWN LIMITATION: this is local-disk-only durability
 
