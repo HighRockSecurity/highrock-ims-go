@@ -24,8 +24,8 @@ import (
 // rootCmd represents the base command when called without any subcommands.
 var rootCmd = &cobra.Command{
 	Use:   "ranger-ims-go",
-	Short: "The Ranger IMS server",
-	Long:  "The Black Rock Ranger IMS server",
+	Short: "The High Rock IMS server",
+	Long:  "The High Rock IMS server",
 }
 
 // Execute adds all child commands to the root command and sets flags appropriately.
