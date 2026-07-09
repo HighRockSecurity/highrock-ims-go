@@ -86,9 +86,12 @@ services:
       MYSQL_USER: "${IMS_DB_USER_NAME:-ims}"
       MYSQL_PASS: "${IMS_DB_PASSWORD}"
       MYSQL_DATABASE: "${IMS_DB_DATABASE:-ims}"
+      # The mariadb image (ims-db) doesn't have TLS configured on its internal,
+      # compose-network-only listener, so the backup client must not require it.
+      MYSQL_SSL_OPTS: "--skip-ssl"
       CRON_TIME: "0 3 * * *"
       MAX_BACKUPS: "14"
-      INIT_BACKUP: "true"
+      INIT_BACKUP: "1"
     volumes:
       - ./backups:/backup
     depends_on:
