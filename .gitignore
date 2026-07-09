@@ -49,3 +49,5 @@ ims-attachments
 
 # the temp dir for `go tool air`
 air_tmp
+
+/backups
