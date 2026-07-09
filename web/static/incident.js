@@ -601,7 +601,7 @@ function drawRangers() {
             }
         }
         const roleInput = rangerLi.querySelector("input");
-        roleInput.ariaLabel = `Ranger role for ${handle}`;
+        roleInput.ariaLabel = `Agent role for ${handle}`;
         if (ranger.role) {
             rangerLi.querySelector("input").value = ranger.role;
         }
@@ -1032,7 +1032,7 @@ async function removeRanger(sender) {
 async function setRangerRole(sender) {
     const handle = sender.closest("li")?.dataset["rangerHandle"];
     if (!handle) {
-        console.log("no Ranger handle for element");
+        console.log("no Agent handle for element");
         return;
     }
     const url = (ims.urlReplace(url_incidentRanger)

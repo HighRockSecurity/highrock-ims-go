@@ -681,7 +681,7 @@ test("sanctuary_visits", async ({ page, browser }) => {
       await addVisitRanger(visitPage, "Doggy");
       await addVisitRanger(visitPage, "Runner");
 
-      await commitVisitField(visitPage, visitPage.getByLabel("Ranger role for Doggy"), "role", "Doggy Role");
+      await commitVisitField(visitPage, visitPage.getByLabel("Agent role for Doggy"), "role", "Doggy Role");
       // The value of the role field is checked after the reload below
 
       // Remove a Ranger from the visit. The X button only shows while the
@@ -741,7 +741,7 @@ test("sanctuary_visits", async ({ page, browser }) => {
       await expect(visitPage.getByLabel("Arrival method")).toHaveValue("walked in");
       await expect(visitPage.getByLabel("Camp name")).toHaveValue("Camp Somewhere");
       await expect(visitPage.getByLabel("Sanctuary sitter")).toHaveValue("Sitter McSit");
-      await expect(visitPage.getByLabel("Ranger role for Doggy")).toHaveValue("Doggy Role");
+      await expect(visitPage.getByLabel("Agent role for Doggy")).toHaveValue("Doggy Role");
     }
 
     // the sitter and bed ID are shown in the visit's row in the table
