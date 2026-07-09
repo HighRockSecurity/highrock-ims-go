@@ -32,6 +32,7 @@ go.work.sum
 .env
 .env.dev
 .env.quickstart
+.env.prod
 
 # compiled program
 ranger-ims-go
