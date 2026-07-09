@@ -1,0 +1,105 @@
+# Production stack for High Rock IMS: server + its own MariaDB + a Caddy
+# reverse proxy for automatic HTTPS. No Ranger Clubhouse anywhere.
+#
+# Usage: make compose/prod
+
+services:
+
+  ims-go:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: "highrock-ims-go:${IMAGE_TAG:-latest}"
+    container_name: "highrock-ims-go"
+    restart: unless-stopped
+    environment:
+      IMS_DEPLOYMENT: "production"
+      IMS_DIRECTORY: "ims"
+      IMS_ADMINS: "${IMS_ADMINS}"
+      IMS_DB_STORE_TYPE: "mariadb"
+      IMS_DB_HOST_NAME: "ims-db"
+      IMS_DB_HOST_PORT: "3306"
+      IMS_DB_DATABASE: "${IMS_DB_DATABASE:-ims}"
+      IMS_DB_USER_NAME: "${IMS_DB_USER_NAME:-ims}"
+      IMS_DB_PASSWORD: "${IMS_DB_PASSWORD}"
+      IMS_JWT_SECRET: "${IMS_JWT_SECRET}"
+      IMS_LOG_LEVEL: "INFO"
+      IMS_ATTACHMENTS_STORE: "local"
+      IMS_ATTACHMENTS_LOCAL_DIR: "/var/lib/ims/attachments"
+    volumes:
+      - highrock-ims-attachments:/var/lib/ims/attachments
+    expose:
+      - "80"
+    depends_on:
+      ims-db:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "/opt/ims/bin/ims", "healthcheck", "--server_url", "http://ims-go:80" ]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  ims-db:
+    image: "mariadb:10.5.27"
+    container_name: "highrock-ims-db"
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: "${IMS_DB_DATABASE:-ims}"
+      MARIADB_USER: "${IMS_DB_USER_NAME:-ims}"
+      MARIADB_PASSWORD: "${IMS_DB_PASSWORD}"
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    expose:
+      - "3306"
+    volumes:
+      - highrock-ims-db-data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  caddy:
+    image: "caddy:2-alpine"
+    container_name: "highrock-ims-caddy"
+    restart: unless-stopped
+    environment:
+      IMS_DOMAIN: "${IMS_DOMAIN}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - highrock-caddy-data:/data
+      - highrock-caddy-config:/config
+    depends_on:
+      - ims-go
+
+  # Nightly mysqldump of the IMS database, gzipped and rotated, written to a
+  # host bind mount (NOT a named volume, so `docker compose down -v` can't
+  # touch it). This is local-disk-only durability: it protects against bad
+  # migrations, accidental drops, and app-level corruption, but not loss of
+  # this host. See docs/BACKUP.md.
+  db-backup:
+    image: "fradelg/mysql-cron-backup:latest"
+    container_name: "highrock-ims-db-backup"
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: "ims-db"
+      MYSQL_USER: "${IMS_DB_USER_NAME:-ims}"
+      MYSQL_PASS: "${IMS_DB_PASSWORD}"
+      MYSQL_DATABASE: "${IMS_DB_DATABASE:-ims}"
+      CRON_TIME: "0 3 * * *"
+      MAX_BACKUPS: "14"
+      INIT_BACKUP: "true"
+    volumes:
+      - ./backups:/backup
+    depends_on:
+      ims-db:
+        condition: service_healthy
+
+volumes:
+  highrock-ims-db-data:
+    external: true
+  highrock-ims-attachments:
+  highrock-caddy-data:
+  highrock-caddy-config:
