@@ -1,0 +1,3 @@
+{$IMS_DOMAIN} {
+	reverse_proxy ims-go:80
+}
