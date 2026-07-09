@@ -1,7 +1,10 @@
-# Ranger IMS
+# High Rock IMS
 
-The Ranger Incident Management System is used by the Black Rock Rangers to track incidents
-that occur in Black Rock City.
+High Rock IMS is an Incident Management System used to track incidents occurring at an event.
+It optionally supports integrating with a Ranger Clubhouse database for organizations that
+have one; without it, users, teams, and positions are managed through IMS's own built-in
+directory. This project began as a fork of the Black Rock Rangers' Ranger IMS
+(https://github.com/burningmantech/ranger-ims-go).
 
 ## Getting started with IMS development:
 

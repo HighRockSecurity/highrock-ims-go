@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Ranger IMS is an Incident Management System for the Black Rock Rangers, used to track incidents at Black Rock City. This is a Go implementation that replaced a previous Python version.
+High Rock IMS is an Incident Management System used to track incidents occurring at an event. It optionally supports integrating with a Ranger Clubhouse database for organizations that have one; without it, users, teams, and positions are managed through IMS's own built-in directory. This is a fork of the Black Rock Rangers' Ranger IMS, a Go implementation that replaced a previous Python version.
 
 ## Development Commands
 
