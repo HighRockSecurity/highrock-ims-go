@@ -62,6 +62,9 @@ endef
 .env.quickstart:
 	cp .env.quickstart.example .env.quickstart
 	$(fill-secrets)
+.env.prod:
+	cp .env.prod.example .env.prod
+	$(fill-secrets)
 
 ## compose/build: build the stack for live reloading
 .PHONY: compose/build
@@ -77,6 +80,11 @@ compose/live: .env.dev
 .PHONY: compose/quickstart
 compose/quickstart: .env.quickstart
 	docker compose --env-file .env.quickstart -f docker-compose.quickstart.yml up --build
+
+## compose/prod: run the production stack (IMS + its own MariaDB + Caddy)
+.PHONY: compose/prod
+compose/prod: .env.prod
+	docker compose --env-file .env.prod -f docker-compose.prod.yml up --build -d
 
 ## upgrade-deps: upgrade all Go deps
 .PHONY: upgrade-deps
