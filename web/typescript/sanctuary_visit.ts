@@ -784,7 +784,7 @@ function drawRangers() {
             const person = personnel[handle];
             const rangerLink = rangerName.querySelector("a")!;
             rangerLink.textContent = person.handle;
-            if (person.directory_id != null) {
+            if (person.directory_id != null && ims.isClubhouseDirectory) {
                 rangerLink.href = `${ims.clubhousePersonURL}/${person.directory_id}`;
                 rangerLink.target = "_blank";
             }

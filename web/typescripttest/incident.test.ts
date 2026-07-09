@@ -128,6 +128,7 @@ function incidentRoutes(url: string, init?: RequestInit): Response | undefined {
             user: "Tester",
             admin: false,
             event_access: { [eventName]: serverEventAccess },
+            is_clubhouse_directory: true,
         });
     }
     if (url === "/ims/api/events") {
