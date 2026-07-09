@@ -73,7 +73,7 @@ test("fetching build info shows the panel and a revision link to GitHub", async 
 
     // The summary line links to the built revision and flags a dirty tree.
     const link = document.querySelector("#build-info-p a") as HTMLAnchorElement;
-    expect(link.href).toBe("https://github.com/burningmantech/ranger-ims-go/tree/abcdef0123456789");
+    expect(link.href).toBe("https://github.com/HighRockSecurity/highrock-ims-go/tree/abcdef0123456789");
     expect(link.textContent).toContain("abcdef012345");
     expect(link.textContent).toContain("(dirty)");
 });
