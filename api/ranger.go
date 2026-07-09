@@ -181,9 +181,11 @@ func attachRanger(
 		return herr.InternalServerError(fmt.Sprintf("Failed to attach Ranger to %v", roster.noun), err).From("[attach]")
 	}
 
+	// Note: this text is persisted into REPORT_ENTRY rows and never re-translated.
+	// Rows created before this string changed permanently keep the old wording.
 	_, errHTTP = roster.addReportEntry(ctx, txn, rosterReq.event.ID, rosterReq.number, newReportEntry{
 		author:    rosterReq.author,
-		text:      fmt.Sprintf("Added Ranger: %v", rosterReq.rangerName),
+		text:      fmt.Sprintf("Added Agent: %v", rosterReq.rangerName),
 		generated: true,
 	})
 	if errHTTP != nil {
@@ -220,9 +222,11 @@ func detachRanger(
 		return herr.InternalServerError(fmt.Sprintf("Failed to detach Ranger from %v", roster.noun), err).From("[detach]")
 	}
 
+	// Note: this text is persisted into REPORT_ENTRY rows and never re-translated.
+	// Rows created before this string changed permanently keep the old wording.
 	_, errHTTP = roster.addReportEntry(ctx, txn, rosterReq.event.ID, rosterReq.number, newReportEntry{
 		author:    rosterReq.author,
-		text:      fmt.Sprintf("Removed Ranger: %v", rosterReq.rangerName),
+		text:      fmt.Sprintf("Removed Agent: %v", rosterReq.rangerName),
 		generated: true,
 	})
 	if errHTTP != nil {
