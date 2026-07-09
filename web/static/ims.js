@@ -27,6 +27,7 @@ export let pathIds = {
     visitNumber: null,
 };
 export let eventAccess = null;
+export let isClubhouseDirectory = false;
 const accessTokenKey = "access_token";
 const accessTokenRefreshAfterKey = "access_token_refresh_after";
 const incidentsPreferredStateKey = "preferred_incidents_state";
@@ -321,6 +322,7 @@ export async function commonPageInit() {
     let eds = Promise.resolve(null);
     if (authInfo.authenticated) {
         eventAccess = authInfo.event_access?.[pathIds.eventName] ?? null;
+        isClubhouseDirectory = authInfo.is_clubhouse_directory ?? false;
         pathIds.eventId = eventAccess?.event_id ?? null;
         eds = fetchNoThrow(url_events, null).then(result => {
             if (result.err != null || result.json == null) {

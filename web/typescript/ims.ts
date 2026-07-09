@@ -35,6 +35,7 @@ export let pathIds: {
 };
 
 export let eventAccess: AuthInfoEventAccess|null = null;
+export let isClubhouseDirectory: boolean = false;
 
 const accessTokenKey = "access_token";
 const accessTokenRefreshAfterKey = "access_token_refresh_after";
@@ -368,6 +369,7 @@ export async function commonPageInit(): Promise<PageInitResult> {
     let eds: Promise<EventData[]|null> = Promise.resolve(null);
     if (authInfo.authenticated) {
         eventAccess = authInfo.event_access?.[pathIds.eventName!]??null;
+        isClubhouseDirectory = authInfo.is_clubhouse_directory??false;
         pathIds.eventId = eventAccess?.event_id??null;
         eds = fetchNoThrow<EventData[]>(url_events, null).then(
             result => {
@@ -2044,6 +2046,8 @@ export type AuthenticatedAuthInfo = {
     event_access?: Record<string, AuthInfoEventAccess>,
     // Whether this server permits deleting events (an admin-only, config-gated feature).
     event_deletion_allowed?: boolean,
+    // Whether this server's configured directory is a Ranger Clubhouse.
+    is_clubhouse_directory?: boolean,
 }
 
 export type AuthInfo = UnauthenticatedAuthInfo | AuthenticatedAuthInfo;

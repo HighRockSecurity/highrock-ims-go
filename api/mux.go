@@ -107,6 +107,7 @@ func AddToMux(
 			cfg.Core.Admins,
 			attachmentsEnabled,
 			cfg.Core.EventDeletionEnabled,
+			cfg.Directory.Directory == conf.DirectoryTypeClubhouseDB,
 		}, true, OptionalAuthN(jwter))
 
 	// This endpoint does not require authentication, nor does it even consider

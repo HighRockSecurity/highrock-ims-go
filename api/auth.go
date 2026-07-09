@@ -178,6 +178,7 @@ type GetAuth struct {
 	admins               []string
 	attachmentsEnabled   bool
 	eventDeletionEnabled bool
+	isClubhouseDirectory bool
 }
 
 type GetAuthResponse struct {
@@ -189,6 +190,13 @@ type GetAuthResponse struct {
 	// EventDeletionAllowed tells the admin events page whether this server
 	// permits deleting events (the EventDeletionEnabled server config).
 	EventDeletionAllowed bool `json:"event_deletion_allowed"`
+
+	// IsClubhouseDirectory tells the client whether this deployment's
+	// configured directory is a Ranger Clubhouse (IMS_DIRECTORY=clubhousedb),
+	// as opposed to the native IMS directory. Used to hide Clubhouse-specific
+	// links (e.g. per-person Clubhouse profile links, the On-Duty Report
+	// link) on deployments that have no Clubhouse to link to.
+	IsClubhouseDirectory bool `json:"is_clubhouse_directory"`
 }
 
 type AccessForEvent struct {
@@ -231,6 +239,7 @@ func (action GetAuth) getAuth(req *http.Request) (GetAuthResponse, *herr.HTTPErr
 		User:                 handle,
 		Admin:                slices.Contains(roles, authz.Administrator),
 		EventDeletionAllowed: action.eventDeletionEnabled,
+		IsClubhouseDirectory: action.isClubhouseDirectory,
 	}
 	// event_id is an optional query param for this endpoint
 	eventName := req.FormValue("event_id")

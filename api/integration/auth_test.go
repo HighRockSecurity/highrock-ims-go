@@ -87,9 +87,10 @@ func TestGetAuthAPIAuthorization(t *testing.T) {
 	require.NotNil(t, resp)
 	require.Equal(t, http.StatusOK, resp.StatusCode)
 	require.Equal(t, api.GetAuthResponse{
-		Authenticated: true,
-		User:          userAliceHandle,
-		Admin:         false,
+		Authenticated:        true,
+		User:                 userAliceHandle,
+		Admin:                false,
+		IsClubhouseDirectory: true,
 	}, getAuth)
 	require.NoError(t, resp.Body.Close())
 
@@ -98,9 +99,10 @@ func TestGetAuthAPIAuthorization(t *testing.T) {
 	require.NotNil(t, resp)
 	require.Equal(t, http.StatusOK, resp.StatusCode)
 	require.Equal(t, api.GetAuthResponse{
-		Authenticated: true,
-		User:          userAdminHandle,
-		Admin:         true,
+		Authenticated:        true,
+		User:                 userAdminHandle,
+		Admin:                true,
+		IsClubhouseDirectory: true,
 	}, getAuth)
 	require.NoError(t, resp.Body.Close())
 
@@ -157,6 +159,7 @@ func TestGetAuthWithEvent(t *testing.T) {
 				AttachFiles:       true,
 			},
 		},
+		IsClubhouseDirectory: true,
 	}, authResp)
 	require.NoError(t, resp.Body.Close())
 }
