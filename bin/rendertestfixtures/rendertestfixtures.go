@@ -60,7 +60,7 @@ func main() {
 		"admin_root.html":        template.AdminRoot(deployment, versionName, versionRef),
 		"settings.html":          template.Settings(deployment, versionName, versionRef),
 		// The event name must match the one in the test URLs (see incident.test.ts).
-		"incident.html":         template.Incident(deployment, versionName, versionRef, "2025"),
+		"incident.html":         template.Incident(deployment, versionName, versionRef, "2025", directoryType),
 		"incidents.html":        template.Incidents(deployment, versionName, versionRef, "2025"),
 		"field_report.html":     template.FieldReport(deployment, versionName, versionRef, "2025"),
 		"field_reports.html":    template.FieldReports(deployment, versionName, versionRef, "2025"),

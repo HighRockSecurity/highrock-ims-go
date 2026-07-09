@@ -134,7 +134,7 @@ func AddToMux(mux *http.ServeMux, cfg *conf.IMSConfig) *http.ServeMux {
 	mux.HandleFunc("GET /ims/app/events/{eventName}/incidents/{incidentNumber}",
 		func(w http.ResponseWriter, r *http.Request) {
 			AdaptTempl(
-				template.Incident(deployment, versionName, versionRef, r.PathValue("eventName")),
+				template.Incident(deployment, versionName, versionRef, r.PathValue("eventName"), string(cfg.Directory.Directory)),
 				cfg.Core.CacheControlLong,
 			).ServeHTTP(w, r)
 		},

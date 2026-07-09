@@ -16,7 +16,9 @@
 
 package template
 
-templ Incident(deployment, versionName, versionRef, eventName string) {
+import "strings"
+
+templ Incident(deployment, versionName, versionRef, eventName, directoryType string) {
 <!DOCTYPE html>
 <html lang="en">
 @Head("Incident Details | " + eventName, "incident.js", true, versionRef)
@@ -126,12 +128,14 @@ templ Incident(deployment, versionName, versionRef, eventName string) {
         <div class="card">
           <label class="control-label card-header">
           Rangers
+          if strings.ToLower(directoryType) == "clubhousedb" {
           <a href="https://ranger-clubhouse.burningman.org/reports/on-duty" target="_blank" class="link-body-emphasis float-end no-print" title="On-Duty Report" tabindex="-1">
             On-Duty
             <svg fill="currentColor" class="bi">
               <use href="#box-arrow-up-right"></use>
             </svg>
           </a>
+          }
           </label>
           <ul id="incident_rangers_list" class="list-group list-group-flush list-group-small card-body">
             <template id="incident_rangers_li_template">
