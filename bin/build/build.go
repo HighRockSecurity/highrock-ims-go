@@ -66,10 +66,11 @@ func main() {
 		return nil
 	})
 	eg.Go(func() error {
-		mustRunInDir(
-			exec.CommandContext(gCtx, "go", "run", "fetchbuilddeps.go"),
-			filepath.Join(repo.Name(), "bin", "fetchbuilddeps"),
-		)
+		cmd := exec.CommandContext(gCtx, "go", "run", "fetchbuilddeps.go")
+		// Ask fetchbuilddeps to also download the Tailwind CLI, which the Tailwind
+		// step below needs. Other callers (CI, Docker, pre-commit) skip that download.
+		cmd.Env = append(os.Environ(), "IMS_FETCH_TAILWIND_CLI=1")
+		mustRunInDir(cmd, filepath.Join(repo.Name(), "bin", "fetchbuilddeps"))
 		return nil
 	})
 	must(eg.Wait())

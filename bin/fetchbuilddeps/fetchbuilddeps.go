@@ -56,13 +56,6 @@ func main() {
 	staticExtRoot := mustMakeSubRoot(repoRoot, filepath.Join("web", "static", "ext"))
 	defer logClose(staticExtRoot)
 
-	// The Tailwind standalone CLI is a platform-specific executable used at build
-	// time only (see bin/build/build.go). It must NOT live under web/static, or the
-	// `//go:embed static` directive in web/static.go would bake the ~110 MB binary
-	// into the server. Keep it in the gitignored bin/.tools directory instead.
-	toolsRoot := mustMakeSubRoot(repoRoot, filepath.Join("bin", ".tools"))
-	defer logClose(toolsRoot)
-
 	g := errgroup.Group{}
 	groupCtx := ctx
 
@@ -175,8 +168,18 @@ func main() {
 	// The Tailwind v4 standalone CLI compiles web/css/app.css -> web/static/tailwind.css
 	// during the build (bin/build/build.go). It is a platform-specific binary, so we
 	// select the right release asset for GOOS/GOARCH (and musl vs glibc on Linux).
+	//
+	// This ~110 MB binary is a build tool, not an embedded/served asset, and its only
+	// consumer is build.go. So only fetch it when build.go asks (via this env var).
+	// CI, pre-commit, and the Docker image run fetchbuilddeps without it — they build
+	// against the committed web/static/tailwind.css and never invoke the CLI.
 	tailwindVersion := "4.3.2"
-	{
+	if os.Getenv("IMS_FETCH_TAILWIND_CLI") != "" {
+		// The CLI must NOT live under web/static, or the `//go:embed static`
+		// directive in web/static.go would bake this ~110 MB binary into the
+		// server. Keep it in the gitignored bin/.tools directory instead.
+		toolsRoot := mustMakeSubRoot(repoRoot, filepath.Join("bin", ".tools"))
+		defer logClose(toolsRoot)
 		asset, sri, err := tailwindCLIAsset()
 		must(err)
 		g.Go(func() error {

@@ -212,6 +212,14 @@ The API (`api/` package) uses a custom middleware adapter pattern:
 The web UI uses:
 - **templ** - Type-safe Go templates (`.templ` files generate `.go` files)
 - **TypeScript** - Compiled to JavaScript via tsgo (in `web/typescript/`, output to `web/static/`)
+- **Tailwind CSS v4** - The design system is authored in `web/css/app.css` (tokens, a
+  Bootstrap-compatible component/grid/utility layer, ported app rules) and compiled by the
+  Tailwind standalone CLI to `web/static/tailwind.css`. Dark mode is driven by `data-theme` on
+  `<html>` (set by `theme.js`). Fonts (Reddit Sans / Reddit Sans Condensed / JetBrains Mono) are
+  self-hosted via fetchbuilddeps.
+- **Alpine.js** - Drives dropdowns, collapse/accordion, and the navbar toggle; modals are native
+  `<dialog>` elements. (This app was migrated off Bootstrap; jQuery remains only as a DataTables
+  dependency.)
 - Custom mux pattern similar to the API
 
 ### Testing Strategy
@@ -228,8 +236,12 @@ The project uses several code generators (all invoked by the build script):
 1. **sqlc** - Generates type-safe Go code from SQL
 2. **templ** - Compiles `.templ` templates to Go code
 3. **tsgo** - TypeScript compiler wrapper that transpiles to JavaScript
+4. **Tailwind CLI** - Compiles `web/css/app.css` to `web/static/tailwind.css`. The platform-specific
+   CLI binary is downloaded to `bin/.tools/` only when `build.go` runs it (gated by the
+   `IMS_FETCH_TAILWIND_CLI` env var); CI and the Docker image build against the committed
+   `tailwind.css` and never invoke the CLI.
 
-**Never hand-edit generated files**: `*_templ.go` files in `web/template/`, everything in `store/imsdb/` and `directory/clubhousedb/`, and the JavaScript in `web/static/` (generated from `web/typescript/`). Edit the source (`.templ`, `.sql`, `.ts`) and rebuild instead.
+**Never hand-edit generated files**: `*_templ.go` files in `web/template/`, everything in `store/imsdb/` and `directory/clubhousedb/`, the JavaScript in `web/static/` (generated from `web/typescript/`), and `web/static/tailwind.css` (generated from `web/css/app.css`). Edit the source (`.templ`, `.sql`, `.ts`, `.css`) and rebuild instead. `web/static/tailwind.css` is committed because the Docker build embeds it without running the Tailwind CLI — regenerate and commit it (via `make build`) after changing `app.css` or adding classes in templates.
 
 ## Development Patterns
 
