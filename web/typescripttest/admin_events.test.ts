@@ -70,6 +70,9 @@ async function initAdminEventsPage() {
         if (url === url_event.replace("<event_id>", "2025") && init?.method === "DELETE") {
             return new Response(null, { status: 204 });
         }
+        if (url === url_event.replace("<event_id>", "2025") && init?.method === "PUT") {
+            return new Response(null, { status: 204 });
+        }
         if ((url === url_events || url === url_events + "?include_groups=true") && init?.body == null) {
             return jsonResponse(serverEvents);
         }
@@ -97,6 +100,10 @@ function eventCards(): HTMLElement[] {
 
 function ruleRows(card: HTMLElement): HTMLTableRowElement[] {
     return [...card.querySelectorAll<HTMLTableRowElement>("tr.access_rule")];
+}
+
+function cardForEvent(name: string): HTMLElement {
+    return eventCards().find(card => card.dataset["eventName"] === name)!;
 }
 
 test("event cards are rendered with their access rules", async (): Promise<void> => {
@@ -266,6 +273,44 @@ test("the delete button DELETEs the event after confirmation", async (): Promise
     await vi.waitFor((): void => {
         expect(mock.mock.calls.find(deleteCall)).toBeDefined();
     });
+});
+
+test("setParentGroup PUTs the parent_group change to the event-name-keyed URL", async (): Promise<void> => {
+    serverEvents = [
+        { id: 1, name: "2025" },
+        { id: 2, name: "2025 Group", is_group: true },
+    ];
+    const mock = await initAdminEventsPage();
+
+    // Open the edit modal for "2025", which is what tells setParentGroup
+    // which event it applies to.
+    (cardForEvent("2025").querySelector(".show-edit-modal") as HTMLButtonElement).click();
+
+    const parentGroupInput = document.getElementById("edit_parent_group") as HTMLInputElement;
+    parentGroupInput.value = "2025 Group";
+    await window.setParentGroup(parentGroupInput);
+
+    const putCall = mock.mock.calls.find(
+        ([url, init]) => url === url_event.replace("<event_id>", "2025") && init?.method === "PUT",
+    );
+    expect(putCall).toBeDefined();
+    expect(JSON.parse(putCall![1]!.body as string)).toEqual({ parent_group: 2 });
+});
+
+test("setMapURL PUTs the map_url change to the event-name-keyed URL", async (): Promise<void> => {
+    const mock = await initAdminEventsPage();
+
+    (eventCards()[0]!.querySelector(".show-edit-modal") as HTMLButtonElement).click();
+
+    const mapUrlInput = document.getElementById("edit_map_url") as HTMLInputElement;
+    mapUrlInput.value = "https://example.com/map.pdf";
+    await window.setMapURL(mapUrlInput);
+
+    const putCall = mock.mock.calls.find(
+        ([url, init]) => url === url_event.replace("<event_id>", "2025") && init?.method === "PUT",
+    );
+    expect(putCall).toBeDefined();
+    expect(JSON.parse(putCall![1]!.body as string)).toEqual({ map_url: "https://example.com/map.pdf" });
 });
 
 test("removeAccess posts the ACL without the removed rule", async (): Promise<void> => {

@@ -881,14 +881,9 @@ async function sendACL(edits: EventsAccess): Promise<{err:string|null}> {
 }
 
 async function setParentGroup(sender: HTMLInputElement): Promise<void> {
-    const eventId = ims.parseInt10(el.editEventModal.dataset["eventId"])!;
     const eventName = el.editEventModal.dataset["eventName"]!;
 
-    const requestBod: ims.EventData = {
-        id: eventId,
-        // @ts-expect-error the server is fine to receive null here. Really this field should allow null/undefined.
-        name: null,
-    };
+    const requestBod: Partial<ims.EventData> = {};
 
     const parentGroupName = sender.value;
     if (parentGroupName === "") {
@@ -954,13 +949,9 @@ async function deleteEvent(): Promise<void> {
 }
 
 async function setMapURL(sender: HTMLInputElement): Promise<void> {
-    const eventId = ims.parseInt10(el.editEventModal.dataset["eventId"])!;
     const eventName = el.editEventModal.dataset["eventName"]!;
 
-    const requestBod: ims.EventData = {
-        id: eventId,
-        // @ts-expect-error the server is fine to receive null here. Really this field should allow null/undefined.
-        name: null,
+    const requestBod: Partial<ims.EventData> = {
         map_url: sender.value,
     };
     const {err} = await ims.fetchNoThrow(url_event.replace("<event_id>", eventName), {

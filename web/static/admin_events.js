@@ -738,13 +738,8 @@ async function sendACL(edits) {
     return { err: err };
 }
 async function setParentGroup(sender) {
-    const eventId = ims.parseInt10(el.editEventModal.dataset["eventId"]);
     const eventName = el.editEventModal.dataset["eventName"];
-    const requestBod = {
-        id: eventId,
-        // @ts-expect-error the server is fine to receive null here. Really this field should allow null/undefined.
-        name: null,
-    };
+    const requestBod = {};
     const parentGroupName = sender.value;
     if (parentGroupName === "") {
         // unset parent_group
@@ -807,12 +802,8 @@ async function deleteEvent() {
     drawAccess();
 }
 async function setMapURL(sender) {
-    const eventId = ims.parseInt10(el.editEventModal.dataset["eventId"]);
     const eventName = el.editEventModal.dataset["eventName"];
     const requestBod = {
-        id: eventId,
-        // @ts-expect-error the server is fine to receive null here. Really this field should allow null/undefined.
-        name: null,
         map_url: sender.value,
     };
     const { err } = await ims.fetchNoThrow(url_event.replace("<event_id>", eventName), {
