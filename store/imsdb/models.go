@@ -317,6 +317,7 @@ type Event struct {
 	IsGroup     bool
 	ParentGroup sql.NullInt32
 	MapUrl      sql.NullString
+	Hidden      bool
 }
 
 type EventAccess struct {

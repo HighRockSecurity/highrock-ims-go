@@ -1239,7 +1239,7 @@ func (q *Queries) DirectoryUpdateTeam(ctx context.Context, db DBTX, arg Director
 }
 
 const event = `-- name: Event :one
-select e.id, e.name, e.is_group, e.parent_group, e.map_url from EVENT e where ID = ?
+select e.id, e.name, e.is_group, e.parent_group, e.map_url, e.hidden from EVENT e where ID = ?
 `
 
 type EventRow struct {
@@ -1255,6 +1255,7 @@ func (q *Queries) Event(ctx context.Context, db DBTX, id int32) (EventRow, error
 		&i.Event.IsGroup,
 		&i.Event.ParentGroup,
 		&i.Event.MapUrl,
+		&i.Event.Hidden,
 	)
 	return i, err
 }
@@ -1398,7 +1399,7 @@ func (q *Queries) EventReportEntryIDs(ctx context.Context, db DBTX, arg EventRep
 }
 
 const events = `-- name: Events :many
-select e.id, e.name, e.is_group, e.parent_group, e.map_url from EVENT e
+select e.id, e.name, e.is_group, e.parent_group, e.map_url, e.hidden from EVENT e
 `
 
 type EventsRow struct {
@@ -1420,6 +1421,7 @@ func (q *Queries) Events(ctx context.Context, db DBTX) ([]EventsRow, error) {
 			&i.Event.IsGroup,
 			&i.Event.ParentGroup,
 			&i.Event.MapUrl,
+			&i.Event.Hidden,
 		); err != nil {
 			return nil, err
 		}
@@ -2205,7 +2207,7 @@ func (q *Queries) Places(ctx context.Context, db DBTX, arg PlacesParams) ([]Plac
 }
 
 const queryEventID = `-- name: QueryEventID :one
-select e.id, e.name, e.is_group, e.parent_group, e.map_url from EVENT e where e.NAME = ?
+select e.id, e.name, e.is_group, e.parent_group, e.map_url, e.hidden from EVENT e where e.NAME = ?
 `
 
 type QueryEventIDRow struct {
@@ -2221,6 +2223,7 @@ func (q *Queries) QueryEventID(ctx context.Context, db DBTX, name string) (Query
 		&i.Event.IsGroup,
 		&i.Event.ParentGroup,
 		&i.Event.MapUrl,
+		&i.Event.Hidden,
 	)
 	return i, err
 }
@@ -2377,7 +2380,8 @@ set
     NAME = ?,
     IS_GROUP = ?,
     PARENT_GROUP = ?,
-    MAP_URL = ?
+    MAP_URL = ?,
+    HIDDEN = ?
 where ID = ?
 `
 
@@ -2386,6 +2390,7 @@ type UpdateEventParams struct {
 	IsGroup     bool
 	ParentGroup sql.NullInt32
 	MapUrl      sql.NullString
+	Hidden      bool
 	ID          int32
 }
 
@@ -2395,6 +2400,7 @@ func (q *Queries) UpdateEvent(ctx context.Context, db DBTX, arg UpdateEventParam
 		arg.IsGroup,
 		arg.ParentGroup,
 		arg.MapUrl,
+		arg.Hidden,
 		arg.ID,
 	)
 	return err
