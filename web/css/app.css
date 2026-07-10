@@ -618,6 +618,52 @@
   .alert-warning { color: var(--priority); background-color: var(--priority-soft); border-color: color-mix(in srgb, var(--priority) 26%, transparent); }
   .alert-info    { color: var(--active);   background-color: var(--active-soft);   border-color: color-mix(in srgb, var(--active) 26%, transparent); }
   .alert-success { color: var(--resolved); background-color: var(--resolved-soft); border-color: color-mix(in srgb, var(--resolved) 26%, transparent); }
+
+  /* DataTables default theme, restyled to match. Its base CSS is loaded into the
+   * vendor layer (head.templ) so the .table component skin governs the grid; these
+   * rules cover the controls the default theme adds (search, length, paging, info). */
+  .dt-container {
+    --dt-row-selected: 194, 176, 144;       /* brand sand, replacing DataTables blue */
+    --dt-row-selected-text: 27, 24, 19;
+    font-size: var(--text-smaller);
+    color: var(--ink);
+  }
+  .dt-container .dt-search input,
+  .dt-container .dt-length select {
+    font-family: var(--font-sans);
+    font-size: var(--text-smaller);
+    padding: 0.25rem 0.5rem;
+    color: var(--ink);
+    background-color: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+  }
+  .dt-container .dt-search input:focus,
+  .dt-container .dt-length select:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 30%, transparent);
+  }
+  .dt-container .dt-info { color: var(--ink-muted); font-size: var(--text-smallest); }
+  .dt-container .dt-paging .dt-paging-button {
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius);
+    color: var(--ink) !important;         /* default theme sets color inline-ish */
+    border: 1px solid transparent;
+  }
+  .dt-container .dt-paging .dt-paging-button:hover {
+    background: var(--surface-2) !important;
+    border-color: var(--line-strong);
+  }
+  .dt-container .dt-paging .dt-paging-button.current,
+  .dt-container .dt-paging .dt-paging-button.current:hover {
+    background: var(--ink) !important;
+    color: var(--btn-primary-fg) !important;
+    border-color: var(--ink);
+  }
+  .dt-container .dt-paging .dt-paging-button.disabled {
+    opacity: 0.4;
+  }
 }
 
 /* --------------------------------------------------------------------------- */

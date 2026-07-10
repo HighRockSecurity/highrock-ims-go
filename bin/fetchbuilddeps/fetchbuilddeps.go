@@ -101,15 +101,12 @@ func main() {
 			"https://cdn.datatables.net/"+datatablesVersion+"/js/dataTables.min.js",
 			"sha384-vKSHfmUIK/B5LfOmzrP+424efQhNcgZm+sqxgq/DNCicqQRp/V6pVc4HCaRzeQZw",
 		))
+		// Default ("dataTables") theme instead of the Bootstrap 5 integration; it
+		// is restyled to match the design system via .dt-* rules in web/css/app.css.
 		g.Go(existOrFetch(groupCtx, datatablesDir,
-			"dataTables.bootstrap5.min.js",
-			"https://cdn.datatables.net/"+datatablesVersion+"/js/dataTables.bootstrap5.min.js",
-			"sha384-3BApNGXgbm9rg2kjIbaEVprAGb2B0n9QyLjBrH090WdkzZ3IiUv8RZoTh5uP8oWH",
-		))
-		g.Go(existOrFetch(groupCtx, datatablesDir,
-			"dataTables.bootstrap5.min.css",
-			"https://cdn.datatables.net/"+datatablesVersion+"/css/dataTables.bootstrap5.min.css",
-			"sha384-q6bAgUAsga3oT16XWJ1toXdKcHmBp45jM5roe3RCQ6dET9xGL89Qmpx4tJAI2pm2",
+			"dataTables.dataTables.min.css",
+			"https://cdn.datatables.net/"+datatablesVersion+"/css/dataTables.dataTables.min.css",
+			"sha384-iRTWPXZquQySBE9K96fgJXUIrnm8TpdtPAbiCNR+qjpP24qFZw9PHFA91JtWy7Ul",
 		))
 	}
 	// https://cdn.jsdelivr.net/npm/flatpickr/dist/
