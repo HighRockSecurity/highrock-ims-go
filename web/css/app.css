@@ -488,8 +488,20 @@
     cursor: pointer;
   }
 
+  /* Responsive navbar — owns the expand/collapse behavior Bootstrap's
+   * navbar-expand-sm provided. Alpine toggles `.show` (see nav.templ). */
+  .navbar-collapse:not(.show) { display: none; }
+  .navbar-collapse.show { display: block; }
+  .navbar-collapse.show .navbar-nav { flex-direction: column; align-items: flex-start; }
+  @media (min-width: 576px) {
+    .navbar-toggler { display: none !important; }
+    .navbar-collapse,
+    .navbar-collapse.show { display: flex !important; flex-basis: auto; flex-grow: 1; align-items: center; gap: 0.25rem; }
+    .navbar-collapse.show .navbar-nav { flex-direction: row; align-items: center; }
+  }
+
   /* Dropdowns -------------------------------------------------------------- */
-  .dropdown { position: relative; }
+  .dropdown { position: relative; display: inline-block; }
   .dropdown-menu {
     position: absolute;
     z-index: 1000;
@@ -559,6 +571,9 @@
   }
   .accordion-button.collapsed::after { transform: rotate(-90deg); }
   .accordion-body { padding: 0.5rem 1rem; background-color: var(--surface); }
+  /* Alpine toggles `.show` on the collapse element (see the templates). This rule
+   * keeps collapsed sections hidden once Bootstrap's CSS is gone at teardown. */
+  .accordion-collapse:not(.show) { display: none; }
 
   /* Modal / dialog --------------------------------------------------------- */
   .modal-content {
@@ -760,6 +775,9 @@
 
   #report_entry_add { resize: vertical; min-height: 8rem; field-sizing: content; }
   #report_entry_well > .panel { margin-bottom: 0.5rem; }
+
+  /* admin_events rule tables: TS toggles `.show` (see admin_events.ts). */
+  .access_rules_collapse:not(.show) { display: none; }
 }
 
 /* Rules that must win over everything (utilities included) stay unlayered. */

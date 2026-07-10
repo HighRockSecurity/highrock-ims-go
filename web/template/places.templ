@@ -156,15 +156,13 @@ templ Places(deployment, versionName, versionRef, eventName string) {
 
     <div class="row">
       <div id="button_container" class="col-sm-7">
-        <button
+        <div class="dropdown" x-data="{ open: false }" @click.outside="open = false"><button
                 id="show_rows"
                 type="button"
                 class="btn btn-light btn-sm dropdown-toggle"
-                data-bs-toggle="dropdown"
-        >
+         @click="open = !open" :aria-expanded="open">
           <span class="selection">All Rows</span>
-        </button>
-        <ul class="dropdown-menu">
+        </button><ul class="dropdown-menu" :class="{ show: open }" @click="open = false">
           <li id="show_rows_all">
             <a href="#" class="name dropdown-item" onclick="destShowRows('all', true); return false;">All Rows</a>
           </li>
@@ -180,16 +178,14 @@ templ Places(deployment, versionName, versionRef, eventName string) {
           <li class="border-top">
             <a href="/ims/app/settings" class="name dropdown-item">Change default</a>
           </li>
-        </ul>
-        <button
+        </ul></div>
+        <div class="dropdown" x-data="{ open: false }" @click.outside="open = false"><button
                 id="show_type"
                 type="button"
                 class="btn btn-light btn-sm dropdown-toggle"
-                data-bs-toggle="dropdown"
-        >
+         @click="open = !open" :aria-expanded="open">
           <span class="selection">All Types</span>
-        </button>
-        <ul class="dropdown-menu">
+        </button><ul class="dropdown-menu" :class="{ show: open }" @click="open = false">
           <li id="show_type_all">
             <a href="#" class="name dropdown-item" onclick="destShowType('all', true); return false;">All Types</a>
           </li>
@@ -205,7 +201,7 @@ templ Places(deployment, versionName, versionRef, eventName string) {
           <li id="show_type_other">
             <a href="#" class="name dropdown-item" onclick="destShowType('other', true); return false;">Other</a>
           </li>
-        </ul>
+        </ul></div>
         <a id="map-link" href="#" target="_blank" rel="noopener" class="link-body-emphasis ms-2 no-print d-none" title="Event map" tabindex="-1">
           Map
           <svg fill="currentColor" class="bi">

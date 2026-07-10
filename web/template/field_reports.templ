@@ -77,16 +77,14 @@ templ FieldReports(deployment, versionName, versionRef, eventName string) {
           </a>
         </div>
         { }
-        <button
+        <div class="dropdown" x-data="{ open: false }" @click.outside="open = false"><button
                 id="show_days"
                 type="button"
                 title="Filter by last modified date"
                 class="btn btn-light btn-sm dropdown-toggle"
-                data-bs-toggle="dropdown"
-        >
+         @click="open = !open" :aria-expanded="open">
           <span class="selection">All Days</span>
-        </button>
-        <ul class="dropdown-menu">
+        </button><ul class="dropdown-menu" :class="{ show: open }" @click="open = false">
           <li id="show_days_all">
             <a href="#" class="name dropdown-item" onclick="frShowDays('all', true); return false;">All Days</a>
           </li>
@@ -102,17 +100,15 @@ templ FieldReports(deployment, versionName, versionRef, eventName string) {
           <li id="show_days_3">
             <a href="#" class="name dropdown-item" onclick="frShowDays(3, true); return false;">Last 4 Days</a>
           </li>
-        </ul>
+        </ul></div>
         { }
-        <button
+        <div class="dropdown" x-data="{ open: false }" @click.outside="open = false"><button
                 id="show_rows"
                 type="button"
                 class="btn btn-light btn-sm dropdown-toggle"
-                data-bs-toggle="dropdown"
-        >
+         @click="open = !open" :aria-expanded="open">
           <span class="selection">All Rows</span>
-        </button>
-        <ul class="dropdown-menu">
+        </button><ul class="dropdown-menu" :class="{ show: open }" @click="open = false">
           <li id="show_rows_all">
             <a href="#" class="name dropdown-item" onclick="frShowRows('all', true); return false;">All Rows</a>
           </li>
@@ -128,7 +124,7 @@ templ FieldReports(deployment, versionName, versionRef, eventName string) {
           <li class="border-top">
             <a href="/ims/app/settings" class="name dropdown-item">Change default</a>
           </li>
-        </ul>
+        </ul></div>
       </div>
 
       <div id="search_container" class="form-group form-group-sm col-sm-5">

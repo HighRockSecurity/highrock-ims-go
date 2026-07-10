@@ -250,31 +250,26 @@ function eventCard(event: ims.EventData): DocumentFragment {
     card.querySelector(".event_name")!.textContent = eventWithGroupName;
 
     // Wire up the collapsible rule table, restoring this event's expansion state.
+    // Visibility is a plain `.show` class toggle (CSS in app.css), so redraws
+    // during a rule edit keep working without Bootstrap's collapse plugin.
     const collapse = card.querySelector(".access_rules_collapse") as HTMLElement;
     collapse.id = `access_rules_collapse_${event.id}`;
     const collapseToggle = card.querySelector(".access_collapse_toggle") as HTMLButtonElement;
-    collapseToggle.setAttribute("data-bs-target", `#${collapse.id}`);
     collapseToggle.setAttribute("aria-controls", collapse.id);
     const chevron = card.querySelector(".access_collapse_chevron") as HTMLElement;
-    const expanded = expandedEvents.has(event.name);
-    collapseToggle.setAttribute("aria-expanded", expanded.toString());
-    chevron.textContent = expanded ? "▾" : "▸";
-    if (expanded) {
-        collapse.classList.add("show");
+    function setExpanded(expanded: boolean): void {
+        collapse.classList.toggle("show", expanded);
+        collapseToggle.setAttribute("aria-expanded", expanded.toString());
+        chevron.textContent = expanded ? "▾" : "▸";
+        if (expanded) {
+            expandedEvents.add(event.name);
+        } else {
+            expandedEvents.delete(event.name);
+        }
     }
-    // Track expansion on the "show"/"hide" events, which fire as soon as the
-    // toggle is clicked. The after-animation "shown"/"hidden" events may never
-    // fire if a rule edit redraws the cards mid-transition, and this set must
-    // be current by then for the redrawn card to stay expanded.
-    collapse.addEventListener("show.bs.collapse", (): void => {
-        expandedEvents.add(event.name);
-        collapseToggle.setAttribute("aria-expanded", "true");
-        chevron.textContent = "▾";
-    });
-    collapse.addEventListener("hide.bs.collapse", (): void => {
-        expandedEvents.delete(event.name);
-        collapseToggle.setAttribute("aria-expanded", "false");
-        chevron.textContent = "▸";
+    setExpanded(expandedEvents.has(event.name));
+    collapseToggle.addEventListener("click", (): void => {
+        setExpanded(!collapse.classList.contains("show"));
     });
     // Let a click anywhere else on the header toggle the collapse too, leaving
     // the header's buttons (event name toggle, Explain, Edit) to handle their own clicks.

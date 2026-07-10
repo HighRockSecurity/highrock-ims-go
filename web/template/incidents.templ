@@ -80,16 +80,14 @@ templ Incidents(deployment, versionName, versionRef, eventName string) {
           </a>
         </div>
         { }
-        <button
+        <div class="dropdown" x-data="{ open: false }" @click.outside="open = false"><button
                 id="show_state"
                 type="button"
                 class="btn btn-light btn-sm dropdown-toggle"
-                data-bs-toggle="dropdown"
-        >
+         @click="open = !open" :aria-expanded="open">
 
           <span class="selection">Open</span>
-        </button>
-        <ul class="dropdown-menu">
+        </button><ul class="dropdown-menu" :class="{ show: open }" @click="open = false">
           <li id="show_state_all" title="New, dispatched, on-scene, on-hold, or closed">
             <a href="#" class="name dropdown-item" onclick="showState('all', true); return false;">All States</a>
           </li>
@@ -102,19 +100,17 @@ templ Incidents(deployment, versionName, versionRef, eventName string) {
           <li class="border-top">
             <a href="/ims/app/settings" class="name dropdown-item">Change default</a>
           </li>
-        </ul>
+        </ul></div>
         { }
-        <button
+        <div class="dropdown" x-data="{ open: false }" @click.outside="open = false"><button
                 id="show_days"
                 type="button"
                 title="Filter by last modified date"
                 class="btn btn-light btn-sm dropdown-toggle"
-                data-bs-toggle="dropdown"
-        >
+         @click="open = !open" :aria-expanded="open">
 
           <span class="selection">All Days</span>
-        </button>
-        <ul class="dropdown-menu">
+        </button><ul class="dropdown-menu" :class="{ show: open }" @click="open = false">
           <li id="show_days_all" onclick="showDays('all', true); return false;">
             <a href="#" class="name dropdown-item">All Days</a>
           </li>
@@ -130,18 +126,16 @@ templ Incidents(deployment, versionName, versionRef, eventName string) {
           <li id="show_days_3" onclick="showDays(3, true); return false;">
             <a href="#" class="name dropdown-item">Last 4 Days</a>
           </li>
-        </ul>
+        </ul></div>
         { }
-        <button
+        <div class="dropdown" x-data="{ open: false }" @click.outside="open = false"><button
                 id="show_type"
                 type="button"
                 class="btn btn-light btn-sm dropdown-toggle"
-                data-bs-toggle="dropdown"
-                data-bs-auto-close="outside"
-        >
+                @click="open = !open" :aria-expanded="open">
           Types
         </button>
-        <ul id="ul_show_type" class="dropdown-menu">
+        <ul id="ul_show_type" class="dropdown-menu" :class="{ show: open }">
           <li><a class="dropdown-item" href="#" onclick="toggleCheckAllTypes(); return false;">Select/Deselect All</a></li>
           <li><a id="show_blank_type" class="dropdown-item dropdown-item-checkable dropdown-item-checked" href="#">(blank)</a></li>
           <li><a id="show_other_type" class="dropdown-item dropdown-item-checkable dropdown-item-checked" href="#" title="Show 'hidden' Incident Types">(other)</a></li>
@@ -150,18 +144,16 @@ templ Incidents(deployment, versionName, versionRef, eventName string) {
                    data-incident-type-id=""></a>
             </li>
           </template>
-        </ul>
+        </ul></div>
         { }
-        <button
+        <div class="dropdown" x-data="{ open: false }" @click.outside="open = false"><button
                 id="show_rows"
                 type="button"
                 class="btn btn-light btn-sm dropdown-toggle"
-                data-bs-toggle="dropdown"
-        >
+                @click="open = !open" :aria-expanded="open">
 
           <span class="selection">All Rows</span>
-        </button>
-        <ul class="dropdown-menu">
+        </button><ul class="dropdown-menu" :class="{ show: open }" @click="open = false">
           <li id="show_rows_all" onclick="showRows('all', true); return false;">
             <a href="#" class="name dropdown-item">All Rows</a>
           </li>
@@ -177,7 +169,7 @@ templ Incidents(deployment, versionName, versionRef, eventName string) {
           <li class="border-top">
             <a href="/ims/app/settings" class="name dropdown-item">Change default</a>
           </li>
-        </ul>
+        </ul></div>
       </div>
 
       <div class="col-sm">

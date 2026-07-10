@@ -74,14 +74,13 @@ templ SanctuaryVisit(deployment, versionName, versionRef, eventName string) {
 
    <!-- Instructions -->
    <div class="accordion">
-      <div class="accordion-item">
+      <div class="accordion-item" x-data="{ open: false }">
         <h2 class="accordion-header">
-          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#collapse-instructions" aria-controls="collapse-instructions">
+          <button class="accordion-button" :class="{ collapsed: !open }" @click="open = !open" :aria-expanded="open" type="button" aria-controls="collapse-instructions">
             Instructions
           </button>
         </h2>
-        <div id="collapse-instructions" class="accordion-collapse collapse">
+        <div id="collapse-instructions" class="accordion-collapse" :class="{ show: open }">
           <div class="accordion-body">
             The Green Dot Cadre can choose what to put in this space, if anything.
           </div>
@@ -92,14 +91,13 @@ templ SanctuaryVisit(deployment, versionName, versionRef, eventName string) {
     <div class="accordion pt-1">
 
       <!-- Basics -->
-      <div class="accordion-item">
+      <div class="accordion-item" x-data="{ open: true }">
         <h2 class="accordion-header">
-          <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#collapse-basics" aria-expanded="true" aria-controls="collapse-basics">
+          <button class="accordion-button" :class="{ collapsed: !open }" @click="open = !open" :aria-expanded="open" type="button" aria-controls="collapse-basics">
             Basics
           </button>
         </h2>
-        <div id="collapse-basics" class="accordion-collapse collapse show">
+        <div id="collapse-basics" class="accordion-collapse" :class="{ show: open }">
           <div class="accordion-body">
             <form class="form-horizontal">
               <div class="input-group row align-items-center">
@@ -167,14 +165,13 @@ templ SanctuaryVisit(deployment, versionName, versionRef, eventName string) {
       <div class="accordion">
 
       <!-- Arrival/departure details -->
-      <div class="accordion-item">
+      <div class="accordion-item" x-data="{ open: false }">
         <h2 class="accordion-header">
-          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#collapse-arrival" aria-controls="collapse-arrival">
+          <button class="accordion-button" :class="{ collapsed: !open }" @click="open = !open" :aria-expanded="open" type="button" aria-controls="collapse-arrival">
             Arrival/Departure
           </button>
         </h2>
-        <div id="collapse-arrival" class="accordion-collapse collapse">
+        <div id="collapse-arrival" class="accordion-collapse" :class="{ show: open }">
           <div class="accordion-body">
             <form class="form-horizontal">
               <div title="How the guest arrived at Sanctuary (on foot, by Agent transport, etc.)"  class="input-group row align-items-center">
@@ -262,10 +259,9 @@ templ SanctuaryVisit(deployment, versionName, versionRef, eventName string) {
       <div class="accordion">
 
       <!-- Camp and contact information -->
-      <div class="accordion-item">
+      <div class="accordion-item" x-data="{ open: false }">
         <h2 class="accordion-header position-relative">
-          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#collapse-camp" aria-controls="collapse-camp">
+          <button class="accordion-button" :class="{ collapsed: !open }" @click="open = !open" :aria-expanded="open" type="button" aria-controls="collapse-camp">
             Camp and Contacts
           </button>
           <!-- <a href="../places" target="_blank"
@@ -278,7 +274,7 @@ templ SanctuaryVisit(deployment, versionName, versionRef, eventName string) {
           </a>
           -->
         </h2>
-        <div id="collapse-camp" class="accordion-collapse collapse">
+        <div id="collapse-camp" class="accordion-collapse" :class="{ show: open }">
           <div class="accordion-body">
             <form class="form-horizontal">
               <div title="The guest's camp name" class="input-group row align-items-center">
@@ -341,14 +337,13 @@ templ SanctuaryVisit(deployment, versionName, versionRef, eventName string) {
       <div class="accordion">
 
       <!-- Sanctuary resources -->
-      <div class="accordion-item">
+      <div class="accordion-item" x-data="{ open: false }">
         <h2 class="accordion-header">
-          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#collapse-resources" aria-controls="collapse-resources">
+          <button class="accordion-button" :class="{ collapsed: !open }" @click="open = !open" :aria-expanded="open" type="button" aria-controls="collapse-resources">
             Resources
           </button>
         </h2>
-        <div id="collapse-resources" class="accordion-collapse collapse">
+        <div id="collapse-resources" class="accordion-collapse" :class="{ show: open }">
           <div class="accordion-body">
             <form class="form-horizontal">
               <div title="The most reason Sanctuary Agent who sat with the guest" class="input-group row align-items-center">
@@ -440,14 +435,13 @@ templ SanctuaryVisit(deployment, versionName, versionRef, eventName string) {
       <div class="accordion">
 
       <!-- Sanctuary Agents -->
-      <div class="accordion-item">
+      <div class="accordion-item" x-data="{ open: false }">
         <h2 class="accordion-header">
-          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#collapse-rangers" aria-controls="collapse-rangers">
+          <button class="accordion-button" :class="{ collapsed: !open }" @click="open = !open" :aria-expanded="open" type="button" aria-controls="collapse-rangers">
             Agents Involved
           </button>
         </h2>
-        <div id="collapse-rangers" class="accordion-collapse collapse">
+        <div id="collapse-rangers" class="accordion-collapse" :class="{ show: open }">
             <div class="accordion-body">
               <ul id="visit_rangers_list" class="list-group list-group-small">
                 <template id="visit_rangers_li_template">
@@ -486,14 +480,13 @@ templ SanctuaryVisit(deployment, versionName, versionRef, eventName string) {
       <div class="accordion">
 
       <!-- Report Entries -->
-      <div class="accordion-item">
+      <div class="accordion-item" x-data="{ open: true }">
         <h2 class="accordion-header">
-          <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#collapse-notes" aria-expanded="true" aria-controls="collapse-notes">
+          <button class="accordion-button" :class="{ collapsed: !open }" @click="open = !open" :aria-expanded="open" type="button" aria-controls="collapse-notes">
             Visit Notes &amp; Report Entries
           </button>
         </h2>
-        <div id="collapse-notes" class="accordion-collapse collapse show">
+        <div id="collapse-notes" class="accordion-collapse" :class="{ show: open }">
           <div id="report_entry_well" class="accordion-body">
             <label class="control-label">
               <input id="history_checkbox" type="checkbox" onchange="toggleShowHistory()"/>

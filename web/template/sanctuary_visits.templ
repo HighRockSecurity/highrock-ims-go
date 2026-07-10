@@ -74,15 +74,13 @@ templ SanctuaryVisits(deployment, versionName, versionRef, eventName string) {
           </a>
         </div>
         { }
-        <button
+        <div class="dropdown" x-data="{ open: false }" @click.outside="open = false"><button
             id="show_status"
             type="button"
             class="btn btn-light btn-sm dropdown-toggle"
-            data-bs-toggle="dropdown"
-        >
+         @click="open = !open" :aria-expanded="open">
           <span class="selection">Current</span>
-        </button>
-        <ul class="dropdown-menu">
+        </button><ul class="dropdown-menu" :class="{ show: open }" @click="open = false">
           <li id="show_status_all" title="All visits, including departed guests">
             <a href="#" class="name dropdown-item" onclick="showStatus('all', true); return false;">All Statuses</a>
           </li>
@@ -92,18 +90,16 @@ templ SanctuaryVisits(deployment, versionName, versionRef, eventName string) {
           <li class="border-top">
             <a href="/ims/app/settings" class="name dropdown-item">Change default</a>
           </li>
-        </ul>
+        </ul></div>
         { }
-        <button
+        <div class="dropdown" x-data="{ open: false }" @click.outside="open = false"><button
             id="show_rows"
             type="button"
             class="btn btn-light btn-sm dropdown-toggle"
-            data-bs-toggle="dropdown"
-        >
+         @click="open = !open" :aria-expanded="open">
 
           <span class="selection">All Rows</span>
-        </button>
-        <ul class="dropdown-menu">
+        </button><ul class="dropdown-menu" :class="{ show: open }" @click="open = false">
           <li id="show_rows_all" onclick="showRows('all', true); return false;">
             <a href="#" class="name dropdown-item">All Rows</a>
           </li>
@@ -119,7 +115,7 @@ templ SanctuaryVisits(deployment, versionName, versionRef, eventName string) {
           <li class="border-top">
             <a href="/ims/app/settings" class="name dropdown-item">Change default</a>
           </li>
-        </ul>
+        </ul></div>
       </div>
 
       <div class="col-sm">
