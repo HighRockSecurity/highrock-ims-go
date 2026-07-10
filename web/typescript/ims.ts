@@ -1565,16 +1565,33 @@ export function clearErrorMessage(): void {
     }
 }
 
-export function bsModal(el: HTMLElement) {
-    const modal = new bootstrap.Modal(el);
-    // This is needed to resolve a Chrome Bootstrap ARIA bug
-    // https://github.com/twbs/bootstrap/issues/41005#issuecomment-2497670835
-    el.addEventListener("hide.bs.modal", () => {
-        if (document.activeElement instanceof HTMLElement) {
-            document.activeElement.blur();
-        }
-    });
-    return modal;
+// Modal controls a native <dialog> element. It's a small compatibility shim so
+// call sites keep the show()/hide()/toggle() API they used with Bootstrap's Modal.
+export interface Modal {
+    show(): void;
+    hide(): void;
+    toggle(): void;
+}
+
+export function bsModal(el: HTMLElement): Modal {
+    const dialog = el as HTMLDialogElement;
+    return {
+        show(): void {
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        },
+        hide(): void {
+            dialog.close();
+        },
+        toggle(): void {
+            if (dialog.open) {
+                dialog.close();
+            } else {
+                dialog.showModal();
+            }
+        },
+    };
 }
 
 export function windowFragmentParams(): URLSearchParams {
@@ -2137,18 +2154,6 @@ export interface DataTablesTable {
     draw(paging?: boolean|"full-hold"|"full-reset"|"page"): unknown;
     ajax: DTAjax;
     processing(b: boolean): unknown;
-}
-
-// This is a minimal declaration of pieces of Bootstrap code on which we depend.
-// See this repo for the full declaration:
-// https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/bootstrap
-export declare namespace bootstrap {
-    class Modal {
-        constructor(element: string | Element, options?: any);
-        toggle(relatedTarget?: HTMLElement): void;
-        hide(): void;
-        show(): void;
-    }
 }
 
 declare let DataTable: any;

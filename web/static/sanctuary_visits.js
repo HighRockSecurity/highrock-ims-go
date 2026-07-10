@@ -35,7 +35,7 @@ const el = {
     newVisit: ims.typedElement("new_visit", HTMLButtonElement),
     showRowsMenu: ims.typedElement("show_rows", HTMLButtonElement),
     showStatusMenu: ims.typedElement("show_status", HTMLButtonElement),
-    helpModal: ims.typedElement("helpModal", HTMLDivElement),
+    helpModal: ims.typedElement("helpModal", HTMLDialogElement),
     multisearchModal: ims.typedElement("multisearchModal", HTMLElement),
     multisearchEventsList: ims.typedElement("multisearch-events-list", HTMLUListElement),
 };

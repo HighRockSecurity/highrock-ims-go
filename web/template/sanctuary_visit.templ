@@ -32,12 +32,12 @@ templ SanctuaryVisit(deployment, versionName, versionRef, eventName string) {
 @ErrorInfo()
 
     <!-- Help modal -->
-    <div class="modal no-print" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+    <dialog class="modal no-print" id="helpModal" aria-labelledby="helpModalLabel">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
             <p class="modal-title fs-5" id="helpModalLabel">Keyboard shortcuts</p>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+            <button type="button" class="btn-close" onclick="this.closest('dialog').close()" aria-label="Close" />
           </div>
           <div class="modal-body">
             <code>n</code>: create (n)ew Sanctuary Visit<br/>
@@ -46,7 +46,7 @@ templ SanctuaryVisit(deployment, versionName, versionRef, eventName string) {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <!-- Visit number, state, check-in time -->
 

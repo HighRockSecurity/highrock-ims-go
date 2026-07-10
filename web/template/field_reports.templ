@@ -30,12 +30,12 @@ templ FieldReports(deployment, versionName, versionRef, eventName string) {
 @ErrorInfo()
 
     <!-- Help modal for field reports page -->
-    <div class="modal no-print" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+    <dialog class="modal no-print" id="helpModal" aria-labelledby="helpModalLabel">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
             <p class="modal-title fs-5" id="helpModalLabel">Field Reports help</p>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+            <button type="button" class="btn-close" onclick="this.closest('dialog').close()" aria-label="Close" />
           </div>
           <div class="modal-body">
             <p class="mt-2 mb-0">Keyboard shortcuts</p>
@@ -53,7 +53,7 @@ templ FieldReports(deployment, versionName, versionRef, eventName string) {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
 
     @MultisearchModal()
 

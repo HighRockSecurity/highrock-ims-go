@@ -26,6 +26,7 @@ import "embed"
 // order to compile.
 
 //go:embed static
+//go:embed static/tailwind.css
 //go:embed static/ext/bootstrap/bootstrap.min.css
 //go:embed static/ext/bootstrap/bootstrap.bundle.min.js
 //go:embed static/ext/jquery.min.js
@@ -34,4 +35,9 @@ import "embed"
 //go:embed static/ext/datatables/dataTables.bootstrap5.min.css
 //go:embed static/ext/flatpickr/flatpickr.min.css
 //go:embed static/ext/flatpickr/flatpickr.min.js
+//go:embed static/ext/alpine/alpine.min.js
+//go:embed static/ext/alpine/alpine-collapse.min.js
+//go:embed static/ext/fonts/reddit-sans-condensed.woff2
+//go:embed static/ext/fonts/reddit-sans.woff2
+//go:embed static/ext/fonts/jetbrains-mono.woff2
 var StaticFS embed.FS

@@ -1358,15 +1358,25 @@ export function clearErrorMessage() {
     }
 }
 export function bsModal(el) {
-    const modal = new bootstrap.Modal(el);
-    // This is needed to resolve a Chrome Bootstrap ARIA bug
-    // https://github.com/twbs/bootstrap/issues/41005#issuecomment-2497670835
-    el.addEventListener("hide.bs.modal", () => {
-        if (document.activeElement instanceof HTMLElement) {
-            document.activeElement.blur();
-        }
-    });
-    return modal;
+    const dialog = el;
+    return {
+        show() {
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        },
+        hide() {
+            dialog.close();
+        },
+        toggle() {
+            if (dialog.open) {
+                dialog.close();
+            }
+            else {
+                dialog.showModal();
+            }
+        },
+    };
 }
 export function windowFragmentParams() {
     const fragment = window.location.hash.startsWith("#")

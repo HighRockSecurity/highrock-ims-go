@@ -31,8 +31,8 @@ declare global {
     }
 }
 
-let explainModal: ims.bootstrap.Modal|null = null;
-let editEventModal: ims.bootstrap.Modal|null = null;
+let explainModal: ims.Modal|null = null;
+let editEventModal: ims.Modal|null = null;
 
 //
 // Initialize UI

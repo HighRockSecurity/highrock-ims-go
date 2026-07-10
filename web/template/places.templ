@@ -30,12 +30,12 @@ templ Places(deployment, versionName, versionRef, eventName string) {
 @ErrorInfo()
 
     <!-- Place info -->
-    <div class="modal no-print" id="placeInfoModal" tabindex="-1" aria-labelledby="placeInfoModalLabel" aria-hidden="true">
+    <dialog class="modal no-print" id="placeInfoModal" aria-labelledby="placeInfoModalLabel">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
             <p class="modal-title fs-5" id="placeInfoModalLabel"></p>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+            <button type="button" class="btn-close" onclick="this.closest('dialog').close()" aria-label="Close" />
           </div>
           <div class="modal-body" id="placeBody" style="white-space: pre-wrap;">
           </div>
@@ -152,7 +152,7 @@ templ Places(deployment, versionName, versionRef, eventName string) {
           <dd id="uid"></dd>
         </dl>
       </template>
-    </div>
+    </dialog>
 
     <div class="row">
       <div id="button_container" class="col-sm-7">

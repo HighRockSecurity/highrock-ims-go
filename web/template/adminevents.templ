@@ -30,12 +30,12 @@ templ AdminEvents(deployment, versionName, versionRef string) {
 
 @ErrorInfo()
 
-  <div class="modal no-print" id="editEventModal" tabindex="-1" aria-labelledby="editEventModalLabel" aria-hidden="true">
+  <dialog class="modal no-print" id="editEventModal" aria-labelledby="editEventModalLabel">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
           <p class="modal-title fs-5" id="editEventModalLabel">Edit Event</p>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+          <button type="button" class="btn-close" onclick="this.closest('dialog').close()" aria-label="Close" />
         </div>
         <div class="modal-body row">
           <div class="input-group mb-3">
@@ -59,21 +59,21 @@ templ AdminEvents(deployment, versionName, versionRef string) {
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- "Explain permissions" modal -->
-  <div class="modal no-print" id="explainModal" tabindex="-1" aria-labelledby="explainModalLabel" aria-hidden="true">
+  <dialog class="modal no-print" id="explainModal" aria-labelledby="explainModalLabel">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
           <p class="modal-title fs-5" id="explainModalLabel">Current permissions</p>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+          <button type="button" class="btn-close" onclick="this.closest('dialog').close()" aria-label="Close" />
         </div>
         <div class="modal-body white-space-pre-wrap text-smaller">
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <p>For each event, you can configure permission rules. Each rule grants an access level to individuals, positions, onduty positions, or teams. For example:</p>
   <ul>

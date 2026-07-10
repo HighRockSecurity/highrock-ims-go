@@ -49,7 +49,7 @@ const el = {
     attachFile: ims.typedElement("attach_file", HTMLInputElement),
     attachFileInput: ims.typedElement("attach_file_input", HTMLInputElement),
 
-    helpModal: ims.typedElement("helpModal", HTMLDivElement),
+    helpModal: ims.typedElement("helpModal", HTMLDialogElement),
 };
 
 initFieldReportPage();

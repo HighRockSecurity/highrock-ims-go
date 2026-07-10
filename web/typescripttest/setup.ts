@@ -31,16 +31,24 @@ for (const match of urlsSource.matchAll(/^const (url_\w+)\s*=\s*"([^"]*)"/gm)) {
     (globalThis as Record<string, any>)[match[1]!] = match[2]!;
 }
 
+// happy-dom doesn't fully implement the native <dialog> modal methods that
+// bsModal (ims.ts) relies on, so provide minimal show/close that track .open.
+if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement): void {
+        this.open = true;
+    };
+    HTMLDialogElement.prototype.show = function (this: HTMLDialogElement): void {
+        this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement): void {
+        this.open = false;
+        this.dispatchEvent(new Event("close"));
+    };
+}
+
 Object.assign(globalThis, {
-    // Bootstrap and DataTables are loaded as classic scripts in head.templ.
+    // DataTables is loaded as a classic script in head.templ.
     // Stub the small surface that ims.ts touches.
-    bootstrap: {
-        Modal: class {
-            show(): void {}
-            hide(): void {}
-            toggle(): void {}
-        },
-    },
     DataTable: {
         render: {
             text: () => ({

@@ -29,6 +29,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -54,6 +55,13 @@ func main() {
 
 	staticExtRoot := mustMakeSubRoot(repoRoot, filepath.Join("web", "static", "ext"))
 	defer logClose(staticExtRoot)
+
+	// The Tailwind standalone CLI is a platform-specific executable used at build
+	// time only (see bin/build/build.go). It must NOT live under web/static, or the
+	// `//go:embed static` directive in web/static.go would bake the ~110 MB binary
+	// into the server. Keep it in the gitignored bin/.tools directory instead.
+	toolsRoot := mustMakeSubRoot(repoRoot, filepath.Join("bin", ".tools"))
+	defer logClose(toolsRoot)
 
 	g := errgroup.Group{}
 	groupCtx := ctx
@@ -140,11 +148,111 @@ func main() {
 		//	"sha384-OTMArpvPXF1868803gfjh2/UTzeTM6LkCPybyzqE9rgL570U8MjHEn/cGPcUKxO9",
 		// ))
 	}
+	// Self-hosted web fonts (variable, latin subset) via @fontsource. These back the
+	// design system in web/css/app.css: Reddit Sans Condensed (display, echoing the
+	// IMS logo), Reddit Sans (body), and JetBrains Mono (incident IDs, timestamps,
+	// call signs). @font-face rules reference these under /ims/static/ext/fonts.
+	{
+		fontsDir := mustMakeSubRoot(staticExtRoot, "fonts")
+		defer logClose(fontsDir)
+		g.Go(existOrFetch(groupCtx, fontsDir,
+			"reddit-sans-condensed.woff2",
+			"https://cdn.jsdelivr.net/npm/@fontsource-variable/reddit-sans-condensed@5.2.7/files/reddit-sans-condensed-latin-wght-normal.woff2",
+			"sha384-dYS+gsFgLzpkV+3KoBCYk7go5H0IIwy+GHVFj+M/zUaitkEpOBmLa26GLIXqwFFU",
+		))
+		g.Go(existOrFetch(groupCtx, fontsDir,
+			"reddit-sans.woff2",
+			"https://cdn.jsdelivr.net/npm/@fontsource-variable/reddit-sans@5.2.7/files/reddit-sans-latin-wght-normal.woff2",
+			"sha384-7tvCfJ0Ulxsi34MJhheeMaUqqYoslpMtiABem69nAJUEFZ0Y+O22ZL3G/bzHijU5",
+		))
+		g.Go(existOrFetch(groupCtx, fontsDir,
+			"jetbrains-mono.woff2",
+			"https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.2.8/files/jetbrains-mono-latin-wght-normal.woff2",
+			"sha384-g2p3DONsRgB71ryU0/Vwr5KWy0Mcp8CSPjzC+3EhRMPKkz5MLtwxpE6GK3i2I9E2",
+		))
+	}
+	// https://github.com/alpinejs/alpine (self-initializing "cdn" builds).
+	// Alpine drives the declarative UI behaviors (collapse/accordion, dropdowns,
+	// navbar toggle) that Bootstrap's bundle used to. The collapse plugin must be
+	// loaded before the core in head.templ so its directive exists at startup.
+	alpineVersion := "3.15.12"
+	{
+		alpineDir := mustMakeSubRoot(staticExtRoot, "alpine")
+		defer logClose(alpineDir)
+		g.Go(existOrFetch(groupCtx, alpineDir,
+			"alpine.min.js",
+			"https://cdn.jsdelivr.net/npm/alpinejs@"+alpineVersion+"/dist/cdn.min.js",
+			"sha384-pb6hrQvo4s23cEUFtj0CZkzGE3jyK3pj26RIupXXxhSrrcUA/Cn0lZgcCrGH0t6L",
+		))
+		g.Go(existOrFetch(groupCtx, alpineDir,
+			"alpine-collapse.min.js",
+			"https://cdn.jsdelivr.net/npm/@alpinejs/collapse@"+alpineVersion+"/dist/cdn.min.js",
+			"sha384-NArNwzWsUSF+kY2lgW4YriEkjLqi+J+za6HrENUn/3nZqkBnWbxV22kCJEK5Uu6n",
+		))
+	}
+	// https://github.com/tailwindlabs/tailwindcss/releases
+	// The Tailwind v4 standalone CLI compiles web/css/app.css -> web/static/tailwind.css
+	// during the build (bin/build/build.go). It is a platform-specific binary, so we
+	// select the right release asset for GOOS/GOARCH (and musl vs glibc on Linux).
+	tailwindVersion := "4.3.2"
+	{
+		asset, sri, err := tailwindCLIAsset()
+		must(err)
+		g.Go(func() error {
+			fetch := existOrFetch(groupCtx, toolsRoot,
+				"tailwindcss",
+				"https://github.com/tailwindlabs/tailwindcss/releases/download/v"+tailwindVersion+"/"+asset,
+				sri,
+			)
+			if err := fetch(); err != nil {
+				return err
+			}
+			// The downloaded release asset is not executable by default.
+			return toolsRoot.Chmod("tailwindcss", 0o755)
+		})
+	}
 
 	err = g.Wait()
 	if err != nil {
 		log.Fatal("Failed fetching build deps. See error above.")
 	}
+}
+
+// tailwindCLIAsset returns the Tailwind standalone CLI release asset name and its
+// base64 SRI hash (sha256) for the current platform. The hashes come from the
+// sha256sums.txt published alongside each release; update them when bumping the
+// pinned version.
+func tailwindCLIAsset() (asset, sri string, err error) {
+	musl := isMusl()
+	switch {
+	case runtime.GOOS == "linux" && runtime.GOARCH == "amd64" && !musl:
+		return "tailwindcss-linux-x64", "sha256-UDbE+0Mo4LzbtgZccNislFLg1MlHETp4io+U/TkEJcE=", nil
+	case runtime.GOOS == "linux" && runtime.GOARCH == "amd64" && musl:
+		return "tailwindcss-linux-x64-musl", "sha256-roKOnpiey92yvvhWr4sDCLoWJYO0kis6BlteJvhrBpE=", nil
+	case runtime.GOOS == "linux" && runtime.GOARCH == "arm64" && !musl:
+		return "tailwindcss-linux-arm64", "sha256-OU3czCQCz6Or2X37pW81h3gaPW5s5m5lzq2hS+t2ZLg=", nil
+	case runtime.GOOS == "linux" && runtime.GOARCH == "arm64" && musl:
+		return "tailwindcss-linux-arm64-musl", "sha256-JKDdOcu87Z2U9jE6dHzCmrJSOmp7aSBPIVHgr2qtbu8=", nil
+	case runtime.GOOS == "darwin" && runtime.GOARCH == "arm64":
+		return "tailwindcss-macos-arm64", "sha256-uACwZZ3GS58D7eVmAkTZQV13fVc5riiJKAh3yje+dCo=", nil
+	case runtime.GOOS == "darwin" && runtime.GOARCH == "amd64":
+		return "tailwindcss-macos-x64", "sha256-zvjxEEceiJw8RAkFXPiv8zB29YoIGGew38ZTSykL+7A=", nil
+	default:
+		return "", "", fmt.Errorf(
+			"no pinned Tailwind CLI asset for %v/%v (musl=%v); add one in tailwindCLIAsset",
+			runtime.GOOS, runtime.GOARCH, musl)
+	}
+}
+
+// isMusl reports whether the current Linux system uses musl libc (e.g. Alpine),
+// in which case the glibc CLI build would fail to execute. It is only meaningful
+// on Linux; other platforms always return false.
+func isMusl() bool {
+	if runtime.GOOS != "linux" {
+		return false
+	}
+	matches, _ := filepath.Glob("/lib/ld-musl-*")
+	return len(matches) > 0
 }
 
 func mustMakeSubRoot(root *os.Root, subdir string) *os.Root {

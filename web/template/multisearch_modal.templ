@@ -17,12 +17,12 @@
 package template
 
 templ MultisearchModal() {
-<div class="modal no-print" id="multisearchModal" tabindex="-1" aria-labelledby="multisearchModalLabel" aria-hidden="true">
+<dialog class="modal no-print" id="multisearchModal" aria-labelledby="multisearchModalLabel">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
         <p class="modal-title fs-5" id="multisearchModalLabel">Multi-search (alpha)</p>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+        <button type="button" class="btn-close" onclick="this.closest('dialog').close()" aria-label="Close" />
       </div>
       <div class="modal-body">
         <p class="mt-2 mb-2">
@@ -39,5 +39,5 @@ templ MultisearchModal() {
       </div>
     </div>
   </div>
-</div>
+</dialog>
 }

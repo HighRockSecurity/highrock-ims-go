@@ -38,6 +38,9 @@ go.work.sum
 ranger-ims-go
 compose.ranger-ims-go
 
+# build-time tools fetched by fetchbuilddeps (e.g. the Tailwind standalone CLI)
+bin/.tools/
+
 node_modules
 
 # templ-rendered HTML fixtures for the TypeScript tests,

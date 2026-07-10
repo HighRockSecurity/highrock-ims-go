@@ -74,6 +74,18 @@ func main() {
 	})
 	must(eg.Wait())
 
+	// Compile Tailwind CSS. This runs after the errgroup (not inside it) because it
+	// depends on the standalone CLI that fetchbuilddeps downloads into bin/.tools.
+	// Tailwind scans the .templ source for class names, so it does not depend on
+	// `templ generate`. The output is embedded by the `go build` below.
+	twBin := filepath.Join(repo.Name(), "bin", ".tools", "tailwindcss")
+	// #nosec G204
+	mustRunInDir(exec.CommandContext(ctx, twBin,
+		"-i", filepath.Join("web", "css", "app.css"),
+		"-o", filepath.Join("web", "static", "tailwind.css"),
+		"--minify",
+	), repo.Name())
+
 	// #nosec G204
 	mustRunInDir(exec.CommandContext(ctx, "go", "build", "-o", *outputApp), repo.Name())
 	log.Printf("All done in %v. You can now run ./%v", time.Since(start), *outputApp)

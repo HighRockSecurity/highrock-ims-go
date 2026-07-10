@@ -33,12 +33,12 @@ templ Incident(deployment, versionName, versionRef, eventName, directoryType str
 @ErrorInfo()
 
     <!-- Help modal for incident page -->
-    <div class="modal no-print" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+    <dialog class="modal no-print" id="helpModal" aria-labelledby="helpModalLabel">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
             <p class="modal-title fs-5" id="helpModalLabel">Keyboard shortcuts</p>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+            <button type="button" class="btn-close" onclick="this.closest('dialog').close()" aria-label="Close" />
           </div>
           <div class="modal-body">
             <code>n</code>: create (n)ew Incident <br/>
@@ -47,15 +47,15 @@ templ Incident(deployment, versionName, versionRef, eventName, directoryType str
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <!-- Incident type info -->
-    <div class="modal no-print" id="incidentTypeInfoModal" tabindex="-1" aria-labelledby="incidentTypeInfoModalLabel" aria-hidden="true">
+    <dialog class="modal no-print" id="incidentTypeInfoModal" aria-labelledby="incidentTypeInfoModalLabel">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
             <p class="modal-title fs-5" id="incidentTypeInfoModalLabel">Incident Types</p>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+            <button type="button" class="btn-close" onclick="this.closest('dialog').close()" aria-label="Close" />
           </div>
           <div class="modal-body">
             <ul id="incident-type-info" class="list-group list-group-small" style="white-space: pre-wrap;">
@@ -69,7 +69,7 @@ templ Incident(deployment, versionName, versionRef, eventName, directoryType str
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <!-- Incident number, state, started -->
 

@@ -29,12 +29,12 @@ templ AdminTypes(deployment, versionName, versionRef string) {
 @LoadingOverlay()
 @ErrorInfo()
 
-    <div class="modal no-print" id="editIncidentTypeModal" tabindex="-1" aria-labelledby="editIncidentTypeModalLabel" aria-hidden="true">
+    <dialog class="modal no-print" id="editIncidentTypeModal" aria-labelledby="editIncidentTypeModalLabel">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
             <p class="modal-title fs-5" id="editIncidentTypeModalLabel">Edit Incident Type</p>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+            <button type="button" class="btn-close" onclick="this.closest('dialog').close()" aria-label="Close" />
           </div>
           <div class="modal-body row">
             <div class="input-group mb-3">
@@ -48,7 +48,7 @@ templ AdminTypes(deployment, versionName, versionRef string) {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
 
   <div class="row" id="incident_types_container">
 
