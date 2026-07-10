@@ -168,17 +168,17 @@ test("themes", async ({ page }) => {
   await maybeOpenNav(page);
   await page.getByTitle("Color scheme").getByRole("button").click();
   await page.getByRole("button", { name: "Dark" }).click();
-  expect(await page.locator("html").getAttribute("data-bs-theme")).toEqual("dark");
+  expect(await page.locator("html").getAttribute("data-theme")).toEqual("dark");
 
   await page.reload();
-  expect(await page.locator("html").getAttribute("data-bs-theme")).toEqual("dark");
+  expect(await page.locator("html").getAttribute("data-theme")).toEqual("dark");
   await maybeOpenNav(page);
   await page.getByTitle("Color scheme").getByRole("button").click();
   await page.getByRole("button", { name: "Light" }).click();
-  expect(await page.locator("html").getAttribute("data-bs-theme")).toEqual("light");
+  expect(await page.locator("html").getAttribute("data-theme")).toEqual("light");
 
   await page.reload();
-  expect(await page.locator("html").getAttribute("data-bs-theme")).toEqual("light");
+  expect(await page.locator("html").getAttribute("data-theme")).toEqual("light");
 })
 
 test("admin_incident_types", async ({ page }) => {

@@ -43,10 +43,7 @@ function setTheme(theme) {
     if (theme === "auto") {
         theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
-    // data-bs-theme drives Bootstrap's color modes (still loaded during the Tailwind
-    // migration); data-theme drives the Tailwind design system in web/css/app.css.
-    // Both are set until Bootstrap is removed at teardown.
-    document.documentElement.dataset["bsTheme"] = theme;
+    // data-theme drives the Tailwind design system's dark mode (web/css/app.css).
     document.documentElement.dataset["theme"] = theme;
 }
 function applyTheme() {

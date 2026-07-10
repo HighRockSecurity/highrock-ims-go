@@ -39,13 +39,13 @@ async function runThemeScript(): Promise<void> {
 test("the theme is applied at script load from the matchMedia preference", async (): Promise<void> => {
     await runThemeScript();
     // happy-dom's matchMedia does not match (prefers-color-scheme: dark).
-    expect(document.documentElement.dataset["bsTheme"]).toBe("light");
+    expect(document.documentElement.dataset["theme"]).toBe("light");
 });
 
 test("a stored theme preference wins over the media query", async (): Promise<void> => {
     localStorage.setItem("theme", "dark");
     await runThemeScript();
-    expect(document.documentElement.dataset["bsTheme"]).toBe("dark");
+    expect(document.documentElement.dataset["theme"]).toBe("dark");
 });
 
 test("clicking the Dark theme button switches and persists the theme", async (): Promise<void> => {
@@ -54,7 +54,7 @@ test("clicking the Dark theme button switches and persists the theme", async ():
     const darkButton = document.querySelector<HTMLButtonElement>('[data-bs-theme-value="dark"]')!;
     darkButton.click();
 
-    expect(document.documentElement.dataset["bsTheme"]).toBe("dark");
+    expect(document.documentElement.dataset["theme"]).toBe("dark");
     expect(localStorage.getItem("theme")).toBe("dark");
 
     // The dropdown reflects the active choice (markup from nav.templ).

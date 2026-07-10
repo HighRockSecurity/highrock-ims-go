@@ -75,22 +75,6 @@ func main() {
 			"sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=",
 		))
 	}
-	// https://getbootstrap.com/docs/5.3/getting-started/download/#cdn-via-jsdelivr
-	bootstrapVersion := "5.3.8"
-	{
-		bootstrapDir := mustMakeSubRoot(staticExtRoot, "bootstrap")
-		defer logClose(bootstrapDir)
-		g.Go(existOrFetch(groupCtx, bootstrapDir,
-			"bootstrap.min.css",
-			"https://cdn.jsdelivr.net/npm/bootstrap@"+bootstrapVersion+"/dist/css/bootstrap.min.css",
-			"sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB",
-		))
-		g.Go(existOrFetch(groupCtx, bootstrapDir,
-			"bootstrap.bundle.min.js",
-			"https://cdn.jsdelivr.net/npm/bootstrap@"+bootstrapVersion+"/dist/js/bootstrap.bundle.min.js",
-			"sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI",
-		))
-	}
 	// https://cdn.datatables.net/#Release
 	datatablesVersion := "2.3.8"
 	{

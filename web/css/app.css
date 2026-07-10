@@ -455,6 +455,14 @@
     background-color: var(--surface);
     border-bottom: 1px solid var(--line);
   }
+  /* The navbar's inner container is the flex row holding brand + toggler +
+   * collapse (Bootstrap made `.navbar > .container-fluid` flex). */
+  .navbar > .container-fluid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5rem;
+  }
   .navbar-brand {
     display: inline-flex;
     align-items: center;
