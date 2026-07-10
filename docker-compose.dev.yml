@@ -34,6 +34,10 @@ services:
     working_dir: /src
     volumes:
       - ./:/src/
+      # Give the container its own bin/.tools so its (musl) Tailwind CLI doesn't
+      # clobber the host's (glibc) one — otherwise each host/container build would
+      # re-download the ~110 MB binary for the other's architecture.
+      - /src/bin/.tools
 
     # IMS server configuration starts with
     # 1. DefaultIMS in imsconfig.go, which is overridden by
