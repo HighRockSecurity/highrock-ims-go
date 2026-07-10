@@ -298,9 +298,15 @@ func (a ApiHelper) updateVisitReportEntry(ctx context.Context, eventName string,
 	return a.imsPost(ctx, req, a.serverURL.JoinPath("/ims/api/events/", eventName, "/visits/", conv.FormatInt(visit), "/report_entries/", conv.FormatInt(req.ID)).String())
 }
 
-func (a ApiHelper) editEvent(ctx context.Context, req imsjson.Event) *http.Response {
+func (a ApiHelper) editEvent(ctx context.Context, eventName string, req imsjson.Event) *http.Response {
 	a.t.Helper()
-	return a.imsPost(ctx, req, a.serverURL.JoinPath("/ims/api/events").String())
+	return a.imsPut(ctx, req, a.serverURL.JoinPath("/ims/api/events/", eventName).String())
+}
+
+func (a ApiHelper) getEvent(ctx context.Context, eventName string) (imsjson.Event, *http.Response) {
+	a.t.Helper()
+	bod, resp := a.imsGet(ctx, a.serverURL.JoinPath("/ims/api/events/", eventName).String(), &imsjson.Event{})
+	return *bod.(*imsjson.Event), resp
 }
 
 func (a ApiHelper) createEvent(ctx context.Context, req imsjson.Event) (eventID int32, resp *http.Response) {
@@ -518,6 +524,27 @@ func (a ApiHelper) imsPost(ctx context.Context, body any, path string) *http.Res
 	}
 	// #nosec G704 // SSRF via taint analysis.
 	resp, err := client.Do(httpPost)
+	require.NoError(a.t, err)
+	return resp
+}
+
+func (a ApiHelper) imsPut(ctx context.Context, body any, path string) *http.Response {
+	a.t.Helper()
+	putBody, err := json.Marshal(body)
+	require.NoError(a.t, err)
+	httpPut, err := http.NewRequestWithContext(ctx, http.MethodPut, path, bytes.NewReader(putBody))
+	require.NoError(a.t, err)
+	if a.jwt != "" {
+		httpPut.Header.Set("Authorization", "Bearer "+a.jwt)
+	}
+	if a.referrer != "" {
+		httpPut.Header.Set("Referer", a.referrer)
+	}
+	client := &http.Client{
+		Timeout: 10 * time.Second,
+	}
+	// #nosec G704 // SSRF via taint analysis.
+	resp, err := client.Do(httpPut)
 	require.NoError(a.t, err)
 	return resp
 }

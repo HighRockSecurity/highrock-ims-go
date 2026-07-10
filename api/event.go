@@ -106,83 +106,122 @@ func (action GetEvents) getEvents(req *http.Request) (imsjson.Events, *herr.HTTP
 	return resp, nil
 }
 
-type EditEvent struct {
+// Require basic cleanliness for EventName, since it's used in IMS URLs
+// and in filesystem directory paths.
+var allowedEventNames = regexp.MustCompile(`^[\w-]+$`)
+
+// validateEventName checks that a proposed event name is non-nil and matches
+// allowedEventNames, returning a ready-to-write *herr.HTTPError if not. It's
+// shared between CreateEvent (where the name is required) and UpdateEvent
+// (where it's only checked when the client is actually changing it).
+func validateEventName(name *string) *herr.HTTPError {
+	if name == nil || !allowedEventNames.MatchString(*name) {
+		return herr.BadRequest("Event names must match the pattern "+allowedEventNames.String(), fmt.Errorf("invalid event name: '%v'", name))
+	}
+	return nil
+}
+
+type CreateEvent struct {
 	imsDBQ    *store.DBQ
 	userStore *directory.UserStore
 	imsAdmins []string
 }
 
-// Require basic cleanliness for EventName, since it's used in IMS URLs
-// and in filesystem directory paths.
-var allowedEventNames = regexp.MustCompile(`^[\w-]+$`)
-
-func (action EditEvent) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-	// TODO: make this RESTful. It'd be better to have separate create and update endpoints,
-	//  and it'd be good to have a GetEvent (singular) endpoint too.
-
-	newID, errHTTP := action.editEvents(req)
+func (action CreateEvent) ServeHTTP(w http.ResponseWriter, req *http.Request) {
+	newID, errHTTP := action.createEvent(req)
 	if errHTTP != nil {
-		errHTTP.From("[editEvents]").WriteResponse(w)
+		errHTTP.From("[createEvent]").WriteResponse(w)
 		return
 	}
-	if newID != nil {
-		w.Header().Set("IMS-Event-ID", strconv.Itoa(int(*newID)))
-	}
+	w.Header().Set("IMS-Event-ID", strconv.Itoa(int(newID)))
 	herr.WriteNoContentResponse(w, "Success")
 }
-func (action EditEvent) editEvents(req *http.Request) (newEventID *int32, errHTTP *herr.HTTPError) {
+
+// createEvent makes a brand-new Event. It never looks at the ID field of the
+// request body; the new event's ID is assigned by the database.
+func (action CreateEvent) createEvent(req *http.Request) (newEventID int32, errHTTP *herr.HTTPError) {
 	_, globalPermissions, errHTTP := getGlobalPermissions(req, action.imsDBQ, action.userStore, action.imsAdmins)
 	if errHTTP != nil {
-		return nil, errHTTP.From("[getGlobalPermissions]")
+		return 0, errHTTP.From("[getGlobalPermissions]")
 	}
 	if globalPermissions&authz.GlobalAdministrateEvents == 0 {
-		return nil, herr.Forbidden("The requestor does not have GlobalAdministrateEvents permission", nil)
+		return 0, herr.Forbidden("The requestor does not have GlobalAdministrateEvents permission", nil)
 	}
 	err := req.ParseForm()
 	if err != nil {
-		return nil, herr.BadRequest("Failed to parse HTTP form", err)
+		return 0, herr.BadRequest("Failed to parse HTTP form", err)
+	}
+	createRequest, errHTTP := readBodyAs[imsjson.Event](req)
+	if errHTTP != nil {
+		return 0, errHTTP.From("[readBodyAs]")
+	}
+
+	if errHTTP = validateEventName(createRequest.Name); errHTTP != nil {
+		return 0, errHTTP
+	}
+	createParams := imsdb.CreateEventParams{
+		Name: *createRequest.Name,
+	}
+	id, err := action.imsDBQ.CreateEvent(req.Context(), action.imsDBQ, createParams)
+	if err != nil {
+		return 0, herr.InternalServerError("Failed to create event", err).From("[CreateEvent]")
+	}
+	// #nosec G706 // log injection
+	slog.Info("Created event", "eventName", *createRequest.Name, "id", id)
+
+	return conv.MustInt32(id), nil
+}
+
+type UpdateEvent struct {
+	imsDBQ    *store.DBQ
+	userStore *directory.UserStore
+	imsAdmins []string
+}
+
+func (action UpdateEvent) ServeHTTP(w http.ResponseWriter, req *http.Request) {
+	errHTTP := action.updateEvent(req)
+	if errHTTP != nil {
+		errHTTP.From("[updateEvent]").WriteResponse(w)
+		return
+	}
+	herr.WriteNoContentResponse(w, "Success")
+}
+
+// updateEvent applies a partial update to an existing Event, resolved by
+// name from the URL path (not by ID in the request body). Each field is only
+// changed if the client actually provided it.
+func (action UpdateEvent) updateEvent(req *http.Request) *herr.HTTPError {
+	_, globalPermissions, errHTTP := getGlobalPermissions(req, action.imsDBQ, action.userStore, action.imsAdmins)
+	if errHTTP != nil {
+		return errHTTP.From("[getGlobalPermissions]")
+	}
+	if globalPermissions&authz.GlobalAdministrateEvents == 0 {
+		return herr.Forbidden("The requestor does not have GlobalAdministrateEvents permission", nil)
+	}
+	err := req.ParseForm()
+	if err != nil {
+		return herr.BadRequest("Failed to parse HTTP form", err)
+	}
+	existingEvent, errHTTP := getEvent(req, req.PathValue("eventName"), action.imsDBQ)
+	if errHTTP != nil {
+		return errHTTP.From("[getEvent]")
 	}
 	editRequest, errHTTP := readBodyAs[imsjson.Event](req)
 	if errHTTP != nil {
-		return nil, errHTTP.From("[readBodyAs]")
-	}
-
-	if editRequest.ID == 0 {
-		// We're making a new Event.
-		if editRequest.Name == nil || !allowedEventNames.MatchString(*editRequest.Name) {
-			return nil, herr.BadRequest("Event names must match the pattern "+allowedEventNames.String(), fmt.Errorf("invalid event name: '%v'", editRequest.Name))
-		}
-		createParams := imsdb.CreateEventParams{
-			Name: *editRequest.Name,
-		}
-		id, err := action.imsDBQ.CreateEvent(req.Context(), action.imsDBQ, createParams)
-		if err != nil {
-			return nil, herr.InternalServerError("Failed to create event", err).From("[CreateEvent]")
-		}
-		// #nosec G706 // log injection
-		slog.Info("Created event", "eventName", *editRequest.Name, "id", id)
-		newID := conv.MustInt32(id)
-		editRequest.ID = newID
-
-		newEventID = &newID
-	}
-
-	existingEventRow, err := action.imsDBQ.Event(req.Context(), action.imsDBQ, editRequest.ID)
-	if err != nil {
-		return nil, herr.InternalServerError("Failed to fetch event", err).From("[Event]")
+		return errHTTP.From("[readBodyAs]")
 	}
 
 	updateParams := imsdb.UpdateEventParams{
-		ID:          editRequest.ID,
-		Name:        existingEventRow.Event.Name,
-		IsGroup:     existingEventRow.Event.IsGroup,
-		ParentGroup: existingEventRow.Event.ParentGroup,
-		MapUrl:      existingEventRow.Event.MapUrl,
+		ID:          existingEvent.ID,
+		Name:        existingEvent.Name,
+		IsGroup:     existingEvent.IsGroup,
+		ParentGroup: existingEvent.ParentGroup,
+		MapUrl:      existingEvent.MapUrl,
 	}
 
 	if editRequest.Name != nil {
-		if !allowedEventNames.MatchString(*editRequest.Name) {
-			return nil, herr.BadRequest("Event names must match the pattern "+allowedEventNames.String(), fmt.Errorf("invalid event name: '%v'", editRequest.Name))
+		if errHTTP = validateEventName(editRequest.Name); errHTTP != nil {
+			return errHTTP
 		}
 		updateParams.Name = *editRequest.Name
 	}
@@ -190,16 +229,16 @@ func (action EditEvent) editEvents(req *http.Request) (newEventID *int32, errHTT
 		updateParams.IsGroup = *editRequest.IsGroup
 	}
 	if editRequest.ParentGroup != nil {
-		if *editRequest.ParentGroup == editRequest.ID {
-			return nil, herr.BadRequest("Event parent group cannot be the same as the event itself", nil)
+		if *editRequest.ParentGroup == existingEvent.ID {
+			return herr.BadRequest("Event parent group cannot be the same as the event itself", nil)
 		}
 		if *editRequest.ParentGroup > 0 {
 			targetParentGroup, err := action.imsDBQ.Event(req.Context(), action.imsDBQ, *editRequest.ParentGroup)
 			if err != nil {
-				return nil, herr.InternalServerError("Failed to fetch parent group", err).From("[Event]")
+				return herr.InternalServerError("Failed to fetch parent group", err).From("[Event]")
 			}
 			if !targetParentGroup.Event.IsGroup {
-				return nil, herr.BadRequest("Event parent must be an event group", nil)
+				return herr.BadRequest("Event parent must be an event group", nil)
 			}
 			updateParams.ParentGroup = sql.NullInt32{Int32: *editRequest.ParentGroup, Valid: true}
 		} else {
@@ -207,21 +246,72 @@ func (action EditEvent) editEvents(req *http.Request) (newEventID *int32, errHTT
 		}
 	}
 	if updateParams.IsGroup && updateParams.ParentGroup.Valid {
-		return nil, herr.BadRequest("An event group cannot have a parent event group", nil)
+		return herr.BadRequest("An event group cannot have a parent event group", nil)
 	}
 	if editRequest.MapURL != nil {
 		if updateParams.IsGroup && *editRequest.MapURL != "" {
-			return nil, herr.BadRequest("An event group cannot have a map URL", nil)
+			return herr.BadRequest("An event group cannot have a map URL", nil)
 		}
 		updateParams.MapUrl = conv.StringToSql(editRequest.MapURL, 1024)
 	}
 
 	err = action.imsDBQ.UpdateEvent(req.Context(), action.imsDBQ, updateParams)
 	if err != nil {
-		return nil, herr.InternalServerError("Failed to update event", err).From("[UpdateEvent]")
+		return herr.InternalServerError("Failed to update event", err).From("[UpdateEvent]")
 	}
 
-	return newEventID, nil
+	return nil
+}
+
+type GetEvent struct {
+	imsDBQ    *store.DBQ
+	userStore *directory.UserStore
+	imsAdmins []string
+}
+
+func (action GetEvent) ServeHTTP(w http.ResponseWriter, req *http.Request) {
+	resp, errHTTP := action.getEvent(req)
+	if errHTTP != nil {
+		errHTTP.From("[getEvent]").WriteResponse(w)
+		return
+	}
+	mustWriteJSON(w, req, resp)
+}
+
+// getEvent resolves a single Event by name from the URL path, enforcing the
+// same read-permission logic as GetEvents: the requestor must have
+// GlobalListEvents generally, and must also either be a GlobalAdministrateEvents
+// admin or have EventReadEventName on this specific event (directly or via a
+// parent group). Both "doesn't exist" and "not authorized to see it" are
+// reported as 404, to avoid leaking event existence to unauthorized users.
+func (action GetEvent) getEvent(req *http.Request) (imsjson.Event, *herr.HTTPError) {
+	var empty imsjson.Event
+	jwtCtx, globalPermissions, errHTTP := getGlobalPermissions(req, action.imsDBQ, action.userStore, action.imsAdmins)
+	if errHTTP != nil {
+		return empty, errHTTP.From("[getGlobalPermissions]")
+	}
+	if globalPermissions&authz.GlobalListEvents == 0 {
+		return empty, herr.Forbidden("The requestor does not have GlobalListEvents permission", nil)
+	}
+	event, errHTTP := getEvent(req, req.PathValue("eventName"), action.imsDBQ)
+	if errHTTP != nil {
+		return empty, errHTTP.From("[getEvent]")
+	}
+	permsByEvent, errHTTP := permissionsByEvent(req.Context(), jwtCtx, action.imsDBQ, action.userStore, action.imsAdmins)
+	if errHTTP != nil {
+		return empty, errHTTP.From("[permissionsByEvent]")
+	}
+	if permsByEvent[event.ID]&authz.EventReadEventName == 0 && globalPermissions&authz.GlobalAdministrateEvents == 0 {
+		return empty, herr.NotFound("Event not found", nil)
+	}
+
+	return imsjson.Event{
+		ID:          event.ID,
+		Name:        &event.Name,
+		IsGroup:     &event.IsGroup,
+		ParentGroup: conv.SqlToInt32(event.ParentGroup),
+		MapURL:      conv.SqlToString(event.MapUrl),
+	}, nil
 }
 
 type DeleteEvent struct {

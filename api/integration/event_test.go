@@ -47,9 +47,8 @@ func TestGetAndEditEvent(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, resp.StatusCode)
 	require.NoError(t, resp.Body.Close())
 
-	editEventReq.ID = eventID
 	editEventReq.MapURL = new("https://example.com/mymap")
-	resp = apisAdmin.editEvent(ctx, editEventReq)
+	resp = apisAdmin.editEvent(ctx, testEventName, editEventReq)
 	require.Equal(t, http.StatusNoContent, resp.StatusCode)
 	require.NoError(t, resp.Body.Close())
 
@@ -102,29 +101,101 @@ func TestEditEvent_errors(t *testing.T) {
 
 	apisAdmin := ApiHelper{t: t, serverURL: shared.serverURL, jwt: jwtForAdmin(ctx, t)}
 
-	testEventName := "This name is ugly (has spaces and parentheses)"
+	badName := "This name is ugly (has spaces and parentheses)"
 
-	editEventReq := imsjson.Event{
-		Name: &testEventName,
-	}
-
-	// use editEvent rather than createEvent, because createEvent fails if it can't actually create the event
-	resp := apisAdmin.editEvent(ctx, editEventReq)
+	// Creating an event with a bad name is rejected before any event is made.
+	// (Can't use the createEvent helper here, since it asserts success.)
+	resp := apisAdmin.imsPost(ctx, imsjson.Event{Name: &badName}, apisAdmin.serverURL.JoinPath("/ims/api/events").String())
 	require.Equal(t, http.StatusBadRequest, resp.StatusCode)
 	b, err := io.ReadAll(resp.Body)
 	require.NoError(t, err)
 	require.NoError(t, resp.Body.Close())
 	require.Contains(t, string(b), "names must match the pattern")
+
+	// Renaming an existing event to a bad name is likewise rejected.
+	testEventName := rand.NonCryptoText()
+	_, resp = apisAdmin.createEvent(ctx, imsjson.Event{Name: &testEventName})
+	require.Equal(t, http.StatusNoContent, resp.StatusCode)
+	require.NoError(t, resp.Body.Close())
+
+	resp = apisAdmin.editEvent(ctx, testEventName, imsjson.Event{Name: &badName})
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode)
+	b, err = io.ReadAll(resp.Body)
+	require.NoError(t, err)
+	require.NoError(t, resp.Body.Close())
+	require.Contains(t, string(b), "names must match the pattern")
+
+	// PUT to a nonexistent event name is a 404: the endpoint resolves its
+	// target by name from the URL path, and never falls back to creating.
+	resp = apisAdmin.editEvent(ctx, "no-such-event-"+rand.NonCryptoText(), imsjson.Event{MapURL: new("https://example.com/mymap")})
+	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+	require.NoError(t, resp.Body.Close())
 }
 
-// editEventBody POSTs an event edit and returns the status code and response body.
-func editEventBody(ctx context.Context, t *testing.T, a ApiHelper, req imsjson.Event) (int, string) {
+// editEventBody PUTs an event edit and returns the status code and response body.
+func editEventBody(ctx context.Context, t *testing.T, a ApiHelper, eventName string, req imsjson.Event) (int, string) {
 	t.Helper()
-	resp := a.editEvent(ctx, req)
+	resp := a.editEvent(ctx, eventName, req)
 	b, err := io.ReadAll(resp.Body)
 	require.NoError(t, err)
 	require.NoError(t, resp.Body.Close())
 	return resp.StatusCode, string(b)
+}
+
+func TestGetEvent(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+
+	apisAdmin := ApiHelper{t: t, serverURL: shared.serverURL, jwt: jwtForAdmin(ctx, t)}
+	apisAlice := ApiHelper{t: t, serverURL: shared.serverURL, jwt: jwtForAlice(t, ctx)}
+
+	testEventName := rand.NonCryptoText()
+	testMapURL := "https://example.com/mymap"
+	_, resp := apisAdmin.createEvent(ctx, imsjson.Event{Name: &testEventName})
+	require.Equal(t, http.StatusNoContent, resp.StatusCode)
+	require.NoError(t, resp.Body.Close())
+	resp = apisAdmin.editEvent(ctx, testEventName, imsjson.Event{MapURL: &testMapURL})
+	require.Equal(t, http.StatusNoContent, resp.StatusCode)
+	require.NoError(t, resp.Body.Close())
+
+	// An admin can GET the event by name, and gets back its current state.
+	event, resp := apisAdmin.getEvent(ctx, testEventName)
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+	require.NoError(t, resp.Body.Close())
+	require.NotNil(t, event.Name)
+	require.Equal(t, testEventName, *event.Name)
+	require.NotNil(t, event.MapURL)
+	require.Equal(t, testMapURL, *event.MapURL)
+
+	// A GET for a nonexistent event is a 404.
+	_, resp = apisAdmin.getEvent(ctx, "no-such-event-"+rand.NonCryptoText())
+	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+	require.NoError(t, resp.Body.Close())
+
+	// A nonadmin with no access to this event gets a 404 too, not a 403 --
+	// GetEvent shouldn't leak whether an event it can't read even exists.
+	_, resp = apisAlice.getEvent(ctx, testEventName)
+	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+	require.NoError(t, resp.Body.Close())
+
+	// Once granted read access -- without being an admin -- the nonadmin can
+	// GET the event too. GetEvent isn't admin-only, same as GetEvents.
+	resp = apisAdmin.editAccess(ctx, imsjson.EventsAccess{
+		testEventName: imsjson.EventAccess{
+			Readers: []imsjson.AccessRule{{
+				Expression: "person:" + userAliceHandle,
+				Validity:   "always",
+			}},
+		},
+	})
+	require.Equal(t, http.StatusNoContent, resp.StatusCode)
+	require.NoError(t, resp.Body.Close())
+
+	event, resp = apisAlice.getEvent(ctx, testEventName)
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+	require.NoError(t, resp.Body.Close())
+	require.NotNil(t, event.Name)
+	require.Equal(t, testEventName, *event.Name)
 }
 
 func TestEventGroups(t *testing.T) {
@@ -139,8 +210,7 @@ func TestEventGroups(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, resp.StatusCode)
 	require.NoError(t, resp.Body.Close())
 
-	status, body := editEventBody(ctx, t, apisAdmin, imsjson.Event{
-		ID:      groupID,
+	status, body := editEventBody(ctx, t, apisAdmin, groupName, imsjson.Event{
 		IsGroup: new(true),
 	})
 	require.Equal(t, http.StatusNoContent, status, body)
@@ -152,8 +222,7 @@ func TestEventGroups(t *testing.T) {
 	require.NoError(t, resp.Body.Close())
 
 	// Assign the child to the group.
-	status, body = editEventBody(ctx, t, apisAdmin, imsjson.Event{
-		ID:          childID,
+	status, body = editEventBody(ctx, t, apisAdmin, childName, imsjson.Event{
 		ParentGroup: new(groupID),
 	})
 	require.Equal(t, http.StatusNoContent, status, body)
@@ -178,8 +247,7 @@ func TestEventGroups(t *testing.T) {
 	require.True(t, *group.IsGroup)
 
 	// Clearing the child's parent group (ParentGroup <= 0) removes the association.
-	status, body = editEventBody(ctx, t, apisAdmin, imsjson.Event{
-		ID:          childID,
+	status, body = editEventBody(ctx, t, apisAdmin, childName, imsjson.Event{
 		ParentGroup: new(int32(0)),
 	})
 	require.Equal(t, http.StatusNoContent, status, body)
@@ -202,7 +270,7 @@ func TestEventGroups_errors(t *testing.T) {
 	groupID, resp := apisAdmin.createEvent(ctx, imsjson.Event{Name: &groupName})
 	require.Equal(t, http.StatusNoContent, resp.StatusCode)
 	require.NoError(t, resp.Body.Close())
-	status, body := editEventBody(ctx, t, apisAdmin, imsjson.Event{ID: groupID, IsGroup: new(true)})
+	status, body := editEventBody(ctx, t, apisAdmin, groupName, imsjson.Event{IsGroup: new(true)})
 	require.Equal(t, http.StatusNoContent, status, body)
 
 	// A plain event to mutate.
@@ -212,8 +280,7 @@ func TestEventGroups_errors(t *testing.T) {
 	require.NoError(t, resp.Body.Close())
 
 	// An event cannot be its own parent group.
-	status, body = editEventBody(ctx, t, apisAdmin, imsjson.Event{
-		ID:          eventID,
+	status, body = editEventBody(ctx, t, apisAdmin, eventName, imsjson.Event{
 		ParentGroup: new(eventID),
 	})
 	require.Equal(t, http.StatusBadRequest, status)
@@ -224,8 +291,7 @@ func TestEventGroups_errors(t *testing.T) {
 	otherID, resp := apisAdmin.createEvent(ctx, imsjson.Event{Name: &otherName})
 	require.Equal(t, http.StatusNoContent, resp.StatusCode)
 	require.NoError(t, resp.Body.Close())
-	status, body = editEventBody(ctx, t, apisAdmin, imsjson.Event{
-		ID:          eventID,
+	status, body = editEventBody(ctx, t, apisAdmin, eventName, imsjson.Event{
 		ParentGroup: new(otherID),
 	})
 	require.Equal(t, http.StatusBadRequest, status)
@@ -233,21 +299,18 @@ func TestEventGroups_errors(t *testing.T) {
 
 	// An event group cannot itself have a parent group. First give the event a
 	// parent group, then try to promote it to a group.
-	status, body = editEventBody(ctx, t, apisAdmin, imsjson.Event{
-		ID:          eventID,
+	status, body = editEventBody(ctx, t, apisAdmin, eventName, imsjson.Event{
 		ParentGroup: new(groupID),
 	})
 	require.Equal(t, http.StatusNoContent, status, body)
-	status, body = editEventBody(ctx, t, apisAdmin, imsjson.Event{
-		ID:      eventID,
+	status, body = editEventBody(ctx, t, apisAdmin, eventName, imsjson.Event{
 		IsGroup: new(true),
 	})
 	require.Equal(t, http.StatusBadRequest, status)
 	require.Contains(t, body, "cannot have a parent event group")
 
 	// An event group cannot have a map URL.
-	status, body = editEventBody(ctx, t, apisAdmin, imsjson.Event{
-		ID:      groupID,
+	status, body = editEventBody(ctx, t, apisAdmin, groupName, imsjson.Event{
 		MapURL:  new("https://example.com/mymap"),
 		IsGroup: new(true),
 	})
@@ -299,21 +362,21 @@ func TestDeleteEvent(t *testing.T) {
 	groupID, resp := admin.createEvent(ctx, imsjson.Event{Name: &groupName})
 	require.Equal(t, http.StatusNoContent, resp.StatusCode)
 	require.NoError(t, resp.Body.Close())
-	status, body := editEventBody(ctx, t, admin, imsjson.Event{ID: groupID, IsGroup: new(true)})
+	status, body := editEventBody(ctx, t, admin, groupName, imsjson.Event{IsGroup: new(true)})
 	require.Equal(t, http.StatusNoContent, status, body)
 
 	child1Name := rand.NonCryptoText()
 	child1ID, resp := admin.createEvent(ctx, imsjson.Event{Name: &child1Name})
 	require.Equal(t, http.StatusNoContent, resp.StatusCode)
 	require.NoError(t, resp.Body.Close())
-	status, body = editEventBody(ctx, t, admin, imsjson.Event{ID: child1ID, ParentGroup: new(groupID)})
+	status, body = editEventBody(ctx, t, admin, child1Name, imsjson.Event{ParentGroup: new(groupID)})
 	require.Equal(t, http.StatusNoContent, status, body)
 
 	child2Name := rand.NonCryptoText()
 	child2ID, resp := admin.createEvent(ctx, imsjson.Event{Name: &child2Name})
 	require.Equal(t, http.StatusNoContent, resp.StatusCode)
 	require.NoError(t, resp.Body.Close())
-	status, body = editEventBody(ctx, t, admin, imsjson.Event{ID: child2ID, ParentGroup: new(groupID)})
+	status, body = editEventBody(ctx, t, admin, child2Name, imsjson.Event{ParentGroup: new(groupID)})
 	require.Equal(t, http.StatusNoContent, status, body)
 
 	// Fill the first child event with data of every event-associated kind:

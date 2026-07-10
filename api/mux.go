@@ -153,7 +153,9 @@ func AddToMux(
 	authed("POST /ims/api/events/{eventName}/places", UpdatePlaces{db, userStore, cfg.Core.Admins, cfg.Core.CacheControlShort}, true)
 
 	authed("GET /ims/api/events", GetEvents{db, userStore, cfg.Core.Admins, cfg.Core.CacheControlShort}, false)
-	authed("POST /ims/api/events", EditEvent{db, userStore, cfg.Core.Admins}, true)
+	authed("POST /ims/api/events", CreateEvent{db, userStore, cfg.Core.Admins}, true)
+	authed("PUT /ims/api/events/{eventName}", UpdateEvent{db, userStore, cfg.Core.Admins}, true)
+	authed("GET /ims/api/events/{eventName}", GetEvent{db, userStore, cfg.Core.Admins}, true)
 	authed("DELETE /ims/api/events/{eventName}", DeleteEvent{db, userStore, cfg.Core.Admins, cfg.Core.EventDeletionEnabled}, true)
 
 	authed("GET /ims/api/incident_types", GetIncidentTypes{db, userStore, cfg.Core.Admins, cfg.Core.CacheControlShort}, false)

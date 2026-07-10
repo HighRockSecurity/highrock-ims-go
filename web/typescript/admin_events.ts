@@ -882,6 +882,7 @@ async function sendACL(edits: EventsAccess): Promise<{err:string|null}> {
 
 async function setParentGroup(sender: HTMLInputElement): Promise<void> {
     const eventId = ims.parseInt10(el.editEventModal.dataset["eventId"])!;
+    const eventName = el.editEventModal.dataset["eventName"]!;
 
     const requestBod: ims.EventData = {
         id: eventId,
@@ -906,7 +907,8 @@ async function setParentGroup(sender: HTMLInputElement): Promise<void> {
         }
         requestBod.parent_group = newParent.id;
     }
-    const {err} = await ims.fetchNoThrow(url_events, {
+    const {err} = await ims.fetchNoThrow(url_event.replace("<event_id>", eventName), {
+        method: "PUT",
         body: JSON.stringify(requestBod),
     });
     if (err != null) {
@@ -953,6 +955,7 @@ async function deleteEvent(): Promise<void> {
 
 async function setMapURL(sender: HTMLInputElement): Promise<void> {
     const eventId = ims.parseInt10(el.editEventModal.dataset["eventId"])!;
+    const eventName = el.editEventModal.dataset["eventName"]!;
 
     const requestBod: ims.EventData = {
         id: eventId,
@@ -960,7 +963,8 @@ async function setMapURL(sender: HTMLInputElement): Promise<void> {
         name: null,
         map_url: sender.value,
     };
-    const {err} = await ims.fetchNoThrow(url_events, {
+    const {err} = await ims.fetchNoThrow(url_event.replace("<event_id>", eventName), {
+        method: "PUT",
         body: JSON.stringify(requestBod),
     });
     if (err != null) {

@@ -739,6 +739,7 @@ async function sendACL(edits) {
 }
 async function setParentGroup(sender) {
     const eventId = ims.parseInt10(el.editEventModal.dataset["eventId"]);
+    const eventName = el.editEventModal.dataset["eventName"];
     const requestBod = {
         id: eventId,
         // @ts-expect-error the server is fine to receive null here. Really this field should allow null/undefined.
@@ -762,7 +763,8 @@ async function setParentGroup(sender) {
         }
         requestBod.parent_group = newParent.id;
     }
-    const { err } = await ims.fetchNoThrow(url_events, {
+    const { err } = await ims.fetchNoThrow(url_event.replace("<event_id>", eventName), {
+        method: "PUT",
         body: JSON.stringify(requestBod),
     });
     if (err != null) {
@@ -806,13 +808,15 @@ async function deleteEvent() {
 }
 async function setMapURL(sender) {
     const eventId = ims.parseInt10(el.editEventModal.dataset["eventId"]);
+    const eventName = el.editEventModal.dataset["eventName"];
     const requestBod = {
         id: eventId,
         // @ts-expect-error the server is fine to receive null here. Really this field should allow null/undefined.
         name: null,
         map_url: sender.value,
     };
-    const { err } = await ims.fetchNoThrow(url_events, {
+    const { err } = await ims.fetchNoThrow(url_event.replace("<event_id>", eventName), {
+        method: "PUT",
         body: JSON.stringify(requestBod),
     });
     if (err != null) {
